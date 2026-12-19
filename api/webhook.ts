@@ -1,4 +1,4 @@
-﻿import type { VercelRequest, VercelResponse } from "@vercel/node";
+import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { generateBotResponse } from "../src/gemini";
 import {
   downloadWhatsAppMedia,

@@ -1,4 +1,4 @@
-﻿const GRAPH_VERSION = "v25.0";
+const GRAPH_VERSION = "v25.0";
 
 function getWhatsAppConfig() {
   return {
