@@ -32,7 +32,7 @@ export async function generateBotResponse(params: {
   }
 
   const response = await ai.models.generateContent({
-    model: "gemini-4-neon",
+    model: "gemini-helium",
     contents: [{ role: "user", parts }],
     config: {
       systemInstruction: SYSTEM_PROMPT,
