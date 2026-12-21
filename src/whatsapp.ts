@@ -1,4 +1,4 @@
-const GRAPH_VERSION = "v25.0";
+﻿const GRAPH_VERSION = "v25.0";
 
 function getWhatsAppConfig() {
   return {
@@ -41,6 +41,9 @@ export async function sendTextMessage(to: string, body: string) {
 
 export async function sendWebsiteButton(to: string) {
   const { websiteUrl } = getWhatsAppConfig();
+  if (!websiteUrl || websiteUrl.includes("tu-sitio-web.com")) {
+    return;
+  }
 
   await sendWhatsAppPayload({
     to,
@@ -68,7 +71,10 @@ export async function sendCatalogMessage(to: string) {
     interactive: {
       type: "catalog_message",
       body: {
-        text: "Explorá nuestras cabinas, tarifas y servicios adicionales directamente en el catálogo:",
+        text: "Explorá nuestras 25 villas y estudios boutique con fotos y tarifas directamente en el catálogo:",
+      },
+      footer: {
+        text: "Villas y Estudios Boutique La Fortuna",
       },
       action: {
         name: "catalog_message",
