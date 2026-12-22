@@ -1,10 +1,10 @@
-﻿const GRAPH_VERSION = "v25.0";
+const GRAPH_VERSION = "v25.0";
 
 function getWhatsAppConfig() {
   return {
     token: process.env.WHATSAPP_TOKEN!,
     phoneNumberId: process.env.PHONE_NUMBER_ID!,
-    websiteUrl: process.env.WEBSITE_URL || "https://tu-sitio-web.com",
+    websiteUrl: process.env.WEBSITE_URL || "https://villas-boutique-la-fortuna.vercel.app",
   };
 }
 
