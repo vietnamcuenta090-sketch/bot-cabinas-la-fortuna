@@ -1,0 +1,3326 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Villas Boutique — La Fortuna, Costa Rica</title>
+  <meta name="description" content="Villas y estudios boutique con jacuzzi privado, spa y vistas al Volcán Arenal en Barrio Sinaí, La Fortuna, Costa Rica." />
+
+  <!-- Tipografía Editorial: Playfair Display (Serif) + Plus Jakarta Sans (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuración personalizada de Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            selva: {
+              950: '#0B1A16',
+              900: '#12241E',
+              800: '#1A342B',
+            },
+            volcan: {
+              950: '#0B1A16',
+              900: '#1A2420',
+            },
+            ambar: {
+              600: '#C66D1B',
+              500: '#D9822B',
+              400: '#E89B48',
+            },
+            lino: {
+              50: '#F7F3EC',
+              100: '#F4EFE6',
+              200: '#EFE8DC',
+            },
+            salvia: '#6B8E78',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       SISTEMA DE TEMAS: MODO OSCURO (PREDETERMINADO) Y MODO CLARO
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --bg-page: #0B1A16;
+      --bg-surface: #12241E;
+      --bg-card: #1A2420;
+      --bg-card-elevated: rgba(18, 36, 30, 0.72);
+      --bg-header: rgba(11, 26, 22, 0.84);
+      --bg-pill: #12241E;
+      --bg-input: #0B1A16;
+      --text-primary: #F4EFE6;
+      --text-secondary: rgba(244, 239, 230, 0.78);
+      --text-muted: rgba(244, 239, 230, 0.58);
+      --accent-main: #D9822B;
+      --accent-glow: #E89B48;
+      --accent-sage: #6B8E78;
+      --border-subtle: rgba(244, 239, 230, 0.12);
+      --border-strong: rgba(232, 155, 72, 0.55);
+      --shadow-card: 0 22px 45px -16px rgba(0, 0, 0, 0.72);
+      --logo-pin: #D9822B;
+      --logo-window: #F4EFE6;
+      --logo-bg: #12241E;
+      --section-alt: rgba(18, 36, 30, 0.45);
+      --badge-bg: rgba(217, 130, 43, 0.16);
+      --badge-text: #E89B48;
+      --chip-active-bg: #F4EFE6;
+      --chip-active-text: #0B1A16;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #F7F3EC;
+      --bg-surface: #EFE8DC;
+      --bg-card: #FFFFFF;
+      --bg-card-elevated: #FFFFFF;
+      --bg-header: rgba(247, 243, 236, 0.88);
+      --bg-pill: #EFE8DC;
+      --bg-input: #F7F3EC;
+      --text-primary: #12231D;
+      --text-secondary: #4A5C55;
+      --text-muted: #5F726A;
+      --accent-main: #C66D1B;
+      --accent-glow: #D9822B;
+      --accent-sage: #4F755F;
+      --border-subtle: rgba(18, 35, 29, 0.12);
+      --border-strong: rgba(198, 109, 27, 0.55);
+      --shadow-card: 0 18px 38px -14px rgba(18, 35, 29, 0.14);
+      --logo-pin: #12231D;
+      --logo-window: #C66D1B;
+      --logo-bg: #EFE8DC;
+      --section-alt: #EFE8DC;
+      --badge-bg: rgba(198, 109, 27, 0.12);
+      --badge-text: #A8570F;
+      --chip-active-bg: #12231D;
+      --chip-active-text: #F7F3EC;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Clases semánticas adaptativas para ambos modos */
+    .t-bg-page { background-color: var(--bg-page); }
+    .t-bg-surface { background-color: var(--bg-surface); }
+    .t-bg-card { background-color: var(--bg-card); }
+    .t-bg-alt { background-color: var(--section-alt); }
+    .t-bg-header { background-color: var(--bg-header); }
+    .t-bg-pill { background-color: var(--bg-pill); }
+    .t-bg-input { background-color: var(--bg-input); }
+    .t-text-primary { color: var(--text-primary); }
+    .t-text-secondary { color: var(--text-secondary); }
+    .t-text-muted { color: var(--text-muted); }
+    .t-text-accent { color: var(--accent-main); }
+    .t-text-sage { color: var(--accent-sage); }
+    .t-border { border-color: var(--border-subtle); }
+    .t-badge { background-color: var(--badge-bg); color: var(--badge-text); border-color: var(--border-strong); }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-sage); border-radius: 999px; opacity: 0.5; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-main); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ==========================================================================
+       1. SCROLL-DRIVEN: BARRA DE PROGRESO SUPERIOR
+       ========================================================================== */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-main), var(--accent-glow), var(--accent-sage));
+      z-index: 100;
+      transition: width 0.08s linear;
+      box-shadow: 0 0 12px rgba(217, 130, 43, 0.5);
+    }
+
+    /* ==========================================================================
+       2. TEXT REVEAL (ENMASCARADO LÍNEA POR LÍNEA)
+       ========================================================================== */
+    .text-reveal-mask { display: inline-block; overflow: hidden; vertical-align: bottom; }
+    .text-reveal-line {
+      display: inline-block;
+      transform: translateY(115%);
+      opacity: 0;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+    }
+    .is-visible .text-reveal-line,
+    .text-reveal-trigger.is-visible .text-reveal-line {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+    .delay-100 { transition-delay: 100ms; }
+    .delay-200 { transition-delay: 200ms; }
+
+    /* ==========================================================================
+       3. SCALE-IN (0.92 -> 1.0 + OPACITY) Y SCROLL REVEAL (FADE-UP)
+       ========================================================================== */
+    .scale-in-el {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+      will-change: transform, opacity;
+    }
+    .scale-in-el.is-visible { opacity: 1; transform: scale(1); }
+
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+      will-change: transform, opacity;
+    }
+    .reveal-up.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* ==========================================================================
+       4. HOVER STATES & MICROINTERACTIONS
+       ========================================================================== */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 100%;
+      height: 1.5px;
+      background: linear-gradient(90deg, var(--accent-main), var(--accent-glow));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    /* Tarjeta de alojamiento */
+    .room-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.45s ease, background-color 0.35s ease;
+    }
+    .room-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-strong);
+      box-shadow: 0 24px 48px -14px rgba(11, 26, 22, 0.38), 0 0 22px -8px rgba(217, 130, 43, 0.25);
+    }
+    .room-card .parallax-img { transition: transform 0.15s linear; will-change: transform; }
+    .room-card:hover .card-img-zoom { transform: scale(1.06); }
+    .card-img-zoom { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Tarjetas de servicios y capítulos */
+    .editorial-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.35s ease, transform 0.35s ease, background-color 0.35s ease;
+    }
+    .editorial-card:hover { border-color: var(--border-strong); }
+
+    /* Botón CTA Ámbar con destello */
+    .btn-amber {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--accent-main), var(--accent-glow));
+      color: #0B1A16;
+      transition: transform 0.3s ease, box-shadow 0.35s ease;
+    }
+    [data-theme="light"] .btn-amber { color: #FFFFFF; }
+    .btn-amber::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.65s ease;
+    }
+    .btn-amber:hover::before { left: 140%; }
+    .btn-amber:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -8px rgba(217, 130, 43, 0.52);
+    }
+    .btn-amber:active { transform: scale(0.97); }
+
+    /* Chips activos adaptativos */
+    .chip-active {
+      background-color: var(--chip-active-bg) !important;
+      color: var(--chip-active-text) !important;
+      border-color: transparent !important;
+    }
+    .chip-idle {
+      background-color: var(--bg-pill);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .chip-idle:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    /* Rebote en favoritos */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.38); }
+      65% { transform: scale(0.88); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop { animation: heartPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes pricePulse {
+      0% { opacity: 0.35; transform: translateY(-4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .price-updated { animation: pricePulse 0.35s ease-out; }
+
+    /* Fallback visual elegante para contenedores de imagen */
+    .img-fallback-bg {
+      background: radial-gradient(circle at 30% 25%, #1A342B 0%, #12241E 55%, #0B1A16 100%);
+    }
+
+    .drag-rail { cursor: grab; }
+    .drag-rail.is-dragging { cursor: grabbing; user-select: none; }
+
+    /* Galería interactiva del modal */
+    .modal-thumb {
+      transition: transform 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+    }
+    .modal-thumb.is-active {
+      border-color: var(--accent-glow) !important;
+      opacity: 1 !important;
+      transform: scale(1.04);
+    }
+    #modal-img {
+      transition: opacity 0.22s ease;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ambar-500 selection:text-white">
+
+  <!-- ========================================================================
+       BARRA DE PROGRESO DE LECTURA (SCROLL-DRIVEN)
+       ======================================================================== -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       HEADER / NAVEGACIÓN PRINCIPAL
+       Logo Oficial SVG + Tema (Sol/Luna) + Idioma (ES/EN) + Moneda (₡/US$) + Favoritos
+       ======================================================================== -->
+  <header id="main-header" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 t-bg-header backdrop-blur-md border-b t-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Marca con Logo Oficial Vectorial adaptado a la paleta -->
+      <a href="#inicio" class="flex items-center gap-3 group shrink-0">
+        <div class="w-11 h-11 rounded-2xl border t-border flex items-center justify-center transition-transform duration-500 group-hover:scale-105 shadow-sm" style="background-color: var(--logo-bg);">
+          <!-- Logo oficial: Pin de mapa / gota invertida + techo de casa + ventana 2x2 + ® -->
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Villas Boutique Logo">
+            <!-- Contorno exterior del pin / gota invertida -->
+            <path d="M30 8C16.8 8 8 17.5 8 30C8 43.2 21.8 54.4 27.6 58.6C29.0 59.6 31.0 59.6 32.4 58.6C38.2 54.4 52 43.2 52 30C52 17.5 43.2 8 30 8Z" stroke="var(--logo-pin)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Techo de casa en arco/pico redondeado conectado a ambos lados del pin -->
+            <path d="M12.2 42.5L26.5 29.2C28.5 27.4 31.5 27.4 33.5 29.2L47.8 42.5" stroke="var(--logo-pin)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Ventana cuadrada 2x2 -->
+            <rect x="24.2" y="38.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+            <rect x="31.2" y="38.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+            <rect x="24.2" y="45.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+            <rect x="31.2" y="45.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+            <!-- Símbolo ® -->
+            <circle cx="55.5" cy="14.5" r="4.2" stroke="var(--logo-pin)" stroke-width="1.3"/>
+            <text x="55.5" y="16.4" text-anchor="middle" fill="var(--logo-pin)" font-size="5.4" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">R</text>
+          </svg>
+        </div>
+        <div>
+          <span class="font-serif text-lg sm:text-2xl tracking-wide t-text-primary block leading-none">Villas Boutique</span>
+          <span class="text-[10px] uppercase tracking-[0.22em] t-text-accent block mt-1 font-semibold">La Fortuna · Costa Rica</span>
+        </div>
+      </a>
+
+      <!-- Enlaces de navegación (Escritorio) -->
+      <nav class="hidden xl:flex items-center gap-7 text-sm t-text-secondary font-medium">
+        <a href="#experiencia" class="nav-link hover:t-text-primary transition-colors" data-i18n="nav.experience">La Experiencia</a>
+        <a href="#alojamientos" class="nav-link hover:t-text-primary transition-colors" data-i18n="nav.stays">Alojamientos (25)</a>
+        <a href="#spa-video" class="nav-link hover:t-text-primary transition-colors" data-i18n="nav.spa">Spa & Bienestar</a>
+        <a href="#servicios" class="nav-link hover:t-text-primary transition-colors" data-i18n="nav.services">Servicios</a>
+        <a href="#ubicacion" class="nav-link hover:t-text-primary transition-colors" data-i18n="nav.location">Ubicación</a>
+      </nav>
+
+      <!-- Controles derechos: Tema (Sol/Luna) + Idioma (ES/EN) + Moneda (CRC/USD) + Favoritos + Reserva -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Botón de Cambio de Tema (Oscuro / Claro) -->
+        <button id="theme-toggle-btn" type="button" aria-label="Cambiar tema" title="Modo Claro / Oscuro" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full t-bg-pill border t-border t-text-primary hover:border-ambar-400 flex items-center justify-center transition-all duration-300 active:scale-95">
+          <!-- Icono Sol (visible en modo oscuro para cambiar a claro) -->
+          <svg id="icon-sun" class="w-4 h-4 text-ambar-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <!-- Icono Luna (visible en modo claro para cambiar a oscuro) -->
+          <svg id="icon-moon" class="w-4 h-4 hidden text-selva-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <!-- Toggle Idioma ES | EN -->
+        <div class="relative inline-flex items-center t-bg-pill border t-border rounded-full p-1 text-[11px] font-semibold" role="group" aria-label="Language selector">
+          <div id="lang-pill" class="absolute top-1 left-1 w-[calc(50%-4px)] h-[calc(100%-8px)] rounded-full transition-transform duration-300 ease-out" style="background-color: var(--chip-active-bg);"></div>
+          <button id="btn-lang-es" type="button" class="relative z-10 px-2 sm:px-2.5 py-1 rounded-full transition-colors duration-300">ES</button>
+          <button id="btn-lang-en" type="button" class="relative z-10 px-2 sm:px-2.5 py-1 rounded-full transition-colors duration-300">EN</button>
+        </div>
+
+        <!-- Toggle Moneda ₡ CRC | US$ USD -->
+        <div class="relative inline-flex items-center t-bg-pill border t-border rounded-full p-1 text-[11px] font-semibold" role="group" aria-label="Currency selector">
+          <div id="currency-pill" class="absolute top-1 left-1 w-[calc(50%-4px)] h-[calc(100%-8px)] rounded-full bg-ambar-500 transition-transform duration-300 ease-out"></div>
+          <button id="btn-crc" type="button" class="relative z-10 px-2 sm:px-2.5 py-1 rounded-full transition-colors duration-300">₡ CRC</button>
+          <button id="btn-usd" type="button" class="relative z-10 px-2 sm:px-2.5 py-1 rounded-full transition-colors duration-300">US$</button>
+        </div>
+
+        <!-- Favoritos -->
+        <button id="btn-favorites-filter" type="button" aria-label="Favorites" class="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full t-bg-pill border t-border t-text-primary hover:border-ambar-400 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+          <span id="favorites-count" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-ambar-500 text-white text-[10px] font-bold flex items-center justify-center transition-transform duration-300 scale-0">0</span>
+        </button>
+
+        <!-- Botón WhatsApp Reservas (+506 8451 0806) -->
+        <a id="header-wa-btn" href="https://wa.me/50684510806" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-2 btn-amber px-4 py-2.5 rounded-full text-xs font-semibold tracking-wide">
+          <span data-i18n="nav.book">Reservar</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION (SCROLL-DRIVEN DEPTH + TEXT REVEAL)
+       Siempre mantiene estética cinematográfica oscura sobre fotografía para contraste óptimo
+       ======================================================================== -->
+  <section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-selva-950 text-lino-100">
+    <!-- Imagen de fondo impulsada por el scroll -->
+    <div id="hero-bg-layer" class="absolute inset-0 img-fallback-bg will-change-transform">
+      <img
+        id="hero-bg-img"
+        
+        alt="Villas Boutique La Fortuna"
+        class="w-full h-full object-cover opacity-65"
+        onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-[#0B1A16]/75 via-[#12241E]/45 to-[#0B1A16]"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_25%,rgba(217,130,43,0.24),transparent_55%)]"></div>
+    </div>
+
+    <!-- Contenido principal del Hero -->
+    <div id="hero-content-layer" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center will-change-transform">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#0B1A16]/70 border border-ambar-500/45 backdrop-blur-md mb-8 reveal-up is-visible">
+        <span class="w-2 h-2 rounded-full bg-ambar-400 animate-pulse"></span>
+        <span class="text-xs uppercase tracking-[0.22em] text-lino-100/95 font-medium" data-i18n="hero.badge">Barrio Sinaí · La Fortuna, Volcán Arenal</span>
+      </div>
+
+      <!-- Text Reveal línea por línea -->
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-medium text-lino-100 leading-[1.08] tracking-tight max-w-4xl mx-auto text-reveal-trigger is-visible">
+        <span class="text-reveal-mask"><span class="text-reveal-line" data-i18n="hero.title1">Refugios boutique entre</span></span><br class="hidden sm:block" />
+        <span class="text-reveal-mask"><span class="text-reveal-line delay-100" data-i18n="hero.title2">la selva y el atardecer</span></span><br class="hidden sm:block" />
+        <span class="text-reveal-mask"><span class="text-reveal-line delay-200 text-ambar-400 italic font-normal" data-i18n="hero.title3">del Volcán Arenal.</span></span>
+      </h1>
+
+      <p class="mt-7 max-w-2xl mx-auto text-base sm:text-lg text-lino-100/85 font-light leading-relaxed reveal-up is-visible" data-i18n="hero.subtitle">
+        Villas y estudios privados con jacuzzis exclusivos, camas King, WiFi +500 Mbps y la serenidad tropical de Costa Rica a pocos minutos del corazón de La Fortuna.
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 reveal-up is-visible">
+        <a href="#alojamientos" class="btn-amber w-full sm:w-auto px-8 py-4 rounded-full text-sm font-semibold tracking-wide inline-flex items-center justify-center gap-2.5">
+          <span data-i18n="hero.ctaPrimary">Explorar los 25 alojamientos</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a id="hero-wa-btn" href="https://wa.me/50684510806" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 rounded-full text-sm font-medium text-lino-100 border border-lino-100/30 bg-[#0B1A16]/55 backdrop-blur-md hover:border-ambar-400 hover:bg-[#12241E]/80 transition-all inline-flex items-center justify-center gap-2">
+          <span data-i18n="hero.ctaSecondary">Consultar por WhatsApp · +506 8451 0806</span>
+        </a>
+      </div>
+
+      <!-- Barra de amenidades incluidas en todas las unidades -->
+      <div class="mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 max-w-5xl mx-auto">
+        <div class="px-4 py-3 rounded-2xl bg-[#12241E]/80 border border-lino-100/15 backdrop-blur-md text-xs text-lino-100/90 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-ambar-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <span>WiFi +500 Mbps</span>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-[#12241E]/80 border border-lino-100/15 backdrop-blur-md text-xs text-lino-100/90 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-ambar-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12h20M2 16h20M6 12V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4"/></svg>
+          <span data-i18n="amenity.king">Cama King</span>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-[#12241E]/80 border border-lino-100/15 backdrop-blur-md text-xs text-lino-100/90 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-ambar-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+          <span data-i18n="amenity.ac">Aire Acondicionado</span>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-[#12241E]/80 border border-lino-100/15 backdrop-blur-md text-xs text-lino-100/90 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-ambar-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          <span data-i18n="amenity.kitchen">Cocina Equipada</span>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-[#12241E]/80 border border-lino-100/15 backdrop-blur-md text-xs text-lino-100/90 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-ambar-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+          <span>Smart TV</span>
+        </div>
+        <div class="px-4 py-3 rounded-2xl bg-[#12241E]/80 border border-lino-100/15 backdrop-blur-md text-xs text-lino-100/90 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-ambar-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-i18n="amenity.parking">Parqueo Seguro</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       PINNED SECTION: LA EXPERIENCIA EN LA FORTUNA (4 CAPÍTULOS SINCRONIZADOS)
+       ======================================================================== -->
+  <section id="experiencia" class="relative py-24 sm:py-32 t-bg-page border-t t-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-14 reveal-up">
+        <span class="text-xs uppercase tracking-[0.25em] t-text-accent font-semibold" data-i18n="exp.eyebrow">La Experiencia en La Fortuna</span>
+        <h2 class="mt-3 font-serif text-3xl sm:text-5xl t-text-primary leading-tight text-reveal-trigger">
+          <span class="text-reveal-mask"><span class="text-reveal-line" data-i18n="exp.heading">Cuatro momentos que definen tu estancia</span></span>
+        </h2>
+      </div>
+
+      <!-- Layout 2 columnas: Izquierda Sticky Pinned + Derecha 4 Capítulos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <!-- Marco Visual Pinned (Sticky) -->
+        <div class="lg:col-span-6 lg:sticky lg:top-28">
+          <div class="relative rounded-3xl overflow-hidden border t-border bg-selva-950 shadow-2xl aspect-[4/3] sm:aspect-[5/4] scale-in-el">
+            <div class="absolute inset-0 img-fallback-bg">
+              <img id="pinned-img-0"  alt="Volcán Arenal" class="pinned-slide absolute inset-0 w-full h-full object-cover transition-all duration-700 opacity-100 scale-100" onerror="this.onerror=null; this.src=FALLBACK_IMAGE;" />
+              <img id="pinned-img-1"  alt="Jacuzzi privado" class="pinned-slide absolute inset-0 w-full h-full object-cover transition-all duration-700 opacity-0 scale-105" onerror="this.onerror=null; this.src=FALLBACK_IMAGE;" />
+              <img id="pinned-img-2"  alt="Naturaleza y privacidad" class="pinned-slide absolute inset-0 w-full h-full object-cover transition-all duration-700 opacity-0 scale-105" onerror="this.onerror=null; this.src=FALLBACK_IMAGE;" />
+              <img id="pinned-img-3"  alt="Spa privado" class="pinned-slide absolute inset-0 w-full h-full object-cover transition-all duration-700 opacity-0 scale-105" onerror="this.onerror=null; this.src=FALLBACK_IMAGE;" />
+            </div>
+
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B1A16] via-[#0B1A16]/35 to-transparent"></div>
+            <div class="absolute bottom-0 inset-x-0 p-6 sm:p-8 text-lino-100">
+              <div class="flex items-center justify-between gap-4 mb-3">
+                <span id="pinned-badge" class="px-3 py-1 rounded-full bg-ambar-500/25 border border-ambar-400/50 text-ambar-400 text-xs font-semibold tracking-widest uppercase">01 / 04</span>
+                <div class="flex items-center gap-1.5" id="pinned-dots">
+                  <span class="w-6 h-1.5 rounded-full bg-ambar-400 transition-all duration-300"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-lino-100/30 transition-all duration-300"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-lino-100/30 transition-all duration-300"></span>
+                  <span class="w-2 h-1.5 rounded-full bg-lino-100/30 transition-all duration-300"></span>
+                </div>
+              </div>
+              <h3 id="pinned-title" class="font-serif text-2xl sm:text-3xl text-lino-100"></h3>
+              <p id="pinned-caption" class="mt-2 text-sm text-lino-100/85 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: 4 Capítulos Narrativos -->
+        <div class="lg:col-span-6 space-y-8 lg:space-y-24 lg:py-8">
+          <article class="pinned-step editorial-card p-7 sm:p-9 rounded-3xl transition-all duration-500" data-step="0">
+            <span class="font-serif text-4xl t-text-accent">01</span>
+            <h3 class="mt-3 font-serif text-2xl sm:text-3xl t-text-primary" data-i18n="exp.c1.title">Despertar frente al Volcán Arenal</h3>
+            <p class="mt-4 t-text-secondary leading-relaxed" data-i18n="exp.c1.desc">
+              Contempla la silueta imponente del Volcán Arenal y el Cerro Chato desde nuestros estudios en segundo piso, las terrazas de Firebush o los miradores panorámicos de Romantic & Wellness Villa.
+            </p>
+          </article>
+
+          <article class="pinned-step editorial-card p-7 sm:p-9 rounded-3xl transition-all duration-500" data-step="1">
+            <span class="font-serif text-4xl t-text-accent">02</span>
+            <h3 class="mt-3 font-serif text-2xl sm:text-3xl t-text-primary" data-i18n="exp.c2.title">Jacuzzi Privado al Atardecer</h3>
+            <p class="mt-4 t-text-secondary leading-relaxed" data-i18n="exp.c2.desc">
+              Sumérgete en agua tibia bajo el cielo de La Fortuna en terrazas reservadas, jardines privados y opciones sin límite de horario en The Green Buddha y Firebush.
+            </p>
+          </article>
+
+          <article class="pinned-step editorial-card p-7 sm:p-9 rounded-3xl transition-all duration-500" data-step="2">
+            <span class="font-serif text-4xl t-text-accent">03</span>
+            <h3 class="mt-3 font-serif text-2xl sm:text-3xl t-text-primary" data-i18n="exp.c3.title">Naturaleza y Privacidad Total</h3>
+            <p class="mt-4 t-text-secondary leading-relaxed" data-i18n="exp.c3.desc">
+              Ubicados en el tranquilo Barrio Sinaí (300 m norte del Banco Nacional), rodeados de vegetación tropical, parqueo seguro, WiFi +500 Mbps y acceso rápido al centro.
+            </p>
+          </article>
+
+          <article class="pinned-step editorial-card p-7 sm:p-9 rounded-3xl transition-all duration-500" data-step="3">
+            <span class="font-serif text-4xl t-text-accent">04</span>
+            <h3 class="mt-3 font-serif text-2xl sm:text-3xl t-text-primary" data-i18n="exp.c4.title">Spa Privado y Descanso Absoluto</h3>
+            <p class="mt-4 t-text-secondary leading-relaxed" data-i18n="exp.c4.desc">
+              Eleva tu viaje con masajes terapéuticos en Lava & Water Wellness Spa o en la privacidad de tu villa, servicio de lavandería diaria y tours a medida por toda la zona.
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN DE ALOJAMIENTOS (25 OPCIONES): PARALLAX HORIZONTAL + CUADRÍCULA
+       ======================================================================== -->
+  <section id="alojamientos" class="py-24 sm:py-32 t-bg-alt border-t t-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Encabezado y Toggle de Vista -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-up">
+        <div>
+          <span class="text-xs uppercase tracking-[0.25em] t-text-accent font-semibold" data-i18n="stays.eyebrow">4 Colecciones Exclusivas · 25 Alojamientos</span>
+          <h2 class="mt-3 font-serif text-3xl sm:text-5xl t-text-primary leading-tight text-reveal-trigger">
+            <span class="text-reveal-mask"><span class="text-reveal-line" data-i18n="stays.heading">Explora Villas Boutique</span></span>
+          </h2>
+          <p class="mt-3 t-text-secondary max-w-2xl text-sm sm:text-base" data-i18n="stays.subtitle">
+            Desliza horizontalmente para disfrutar el parallax en cada villa o alterna a la cuadrícula completa para comparar las 25 opciones.
+          </p>
+        </div>
+
+        <!-- Toggle: Vista Parallax Horizontal vs Cuadrícula Completa -->
+        <div class="inline-flex items-center t-bg-pill border t-border rounded-full p-1.5 self-start lg:self-auto">
+          <button id="view-parallax-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-ambar-500 text-white transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="6" height="14" rx="1"/><rect x="10" y="5" width="6" height="14" rx="1"/><path d="M20 5h2v14h-2"/></svg>
+            <span data-i18n="stays.viewParallax">Parallax Horizontal</span>
+          </button>
+          <button id="view-grid-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold t-text-secondary hover:t-text-primary transition-all flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span data-i18n="stays.viewGrid">Cuadrícula Completa</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas por Colección -->
+      <div class="flex flex-wrap items-center gap-2 mb-5 reveal-up" id="collection-tabs">
+        <button data-collection="all" class="collection-tab chip-active px-4 py-2 rounded-full text-xs font-semibold transition-all" data-i18n="col.all">Todas las Colecciones (25)</button>
+        <button data-collection="arenal-rooms" class="collection-tab chip-idle px-4 py-2 rounded-full text-xs font-medium transition-all">Arenal Rooms (20)</button>
+        <button data-collection="green-buddha" class="collection-tab chip-idle px-4 py-2 rounded-full text-xs font-medium transition-all">The Green Buddha (2)</button>
+        <button data-collection="firebush" class="collection-tab chip-idle px-4 py-2 rounded-full text-xs font-medium transition-all">Firebush Villa & Studio (2)</button>
+        <button data-collection="romantic-wellness" class="collection-tab chip-idle px-4 py-2 rounded-full text-xs font-medium transition-all">Romantic & Wellness Villa (1)</button>
+      </div>
+
+      <!-- Barra de Herramientas: Filtros + Rango de Precios + Ordenamiento -->
+      <div class="p-4 sm:p-5 rounded-3xl t-bg-card border t-border mb-8 space-y-4 shadow-sm reveal-up">
+        <div class="flex flex-wrap items-center gap-2" id="amenity-filters">
+          <button data-filter="all" class="filter-chip chip-active px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.all">Todos</span> <span class="ml-1 opacity-80" data-count="all">(25)</span>
+          </button>
+          <button data-filter="studio" class="filter-chip chip-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.studios">Estudios</span> <span class="ml-1 opacity-75" data-count="studio"></span>
+          </button>
+          <button data-filter="villa" class="filter-chip chip-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.villas">Villas</span> <span class="ml-1 opacity-75" data-count="villa"></span>
+          </button>
+          <button data-filter="jacuzzi" class="filter-chip chip-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.jacuzzi">Con Jacuzzi</span> <span class="ml-1 opacity-75" data-count="jacuzzi"></span>
+          </button>
+          <button data-filter="sin-jacuzzi" class="filter-chip chip-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.noJacuzzi">Sin Jacuzzi</span> <span class="ml-1 opacity-75" data-count="sin-jacuzzi"></span>
+          </button>
+          <button data-filter="piscina" class="filter-chip chip-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.pool">Con Piscina</span> <span class="ml-1 opacity-75" data-count="piscina"></span>
+          </button>
+          <button data-filter="vista" class="filter-chip chip-idle px-3.5 py-1.5 rounded-full text-xs font-medium transition-all">
+            <span data-i18n="filter.view">Vista al Volcán</span> <span class="ml-1 opacity-75" data-count="vista"></span>
+          </button>
+        </div>
+
+        <div class="pt-4 border-t t-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2" id="price-range-filters">
+            <span class="text-[11px] uppercase tracking-wider t-text-sage font-semibold mr-1" data-i18n="price.rangeLabel">Rango:</span>
+            <button data-price-range="all" class="price-chip chip-active px-3 py-1 rounded-full text-xs font-medium transition-all" data-i18n="price.all">Todos</button>
+            <button data-price-range="low" class="price-chip chip-idle px-3 py-1 rounded-full text-xs font-medium transition-all" id="price-chip-low">Hasta ₡55.000</button>
+            <button data-price-range="mid" class="price-chip chip-idle px-3 py-1 rounded-full text-xs font-medium transition-all" id="price-chip-mid">₡55.000 – ₡100.000</button>
+            <button data-price-range="high" class="price-chip chip-idle px-3 py-1 rounded-full text-xs font-medium transition-all" id="price-chip-high">+₡100.000</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="flex items-center gap-2">
+              <label for="price-sort-select" class="text-[11px] uppercase tracking-wider t-text-sage font-semibold" data-i18n="sort.label">Ordenar por precio:</label>
+              <select id="price-sort-select" class="px-3.5 py-1.5 rounded-full t-bg-input border t-border t-text-primary text-xs font-medium focus:outline-none focus:border-ambar-400 cursor-pointer">
+                <option value="featured" data-i18n="sort.featured">Destacados</option>
+                <option value="asc" data-i18n="sort.asc">Precio: Menor a Mayor</option>
+                <option value="desc" data-i18n="sort.desc">Precio: Mayor a Menor</option>
+              </select>
+            </div>
+            <div class="text-xs t-text-secondary">
+              <span data-i18n="stays.showing">Mostrando</span> <strong id="visible-count" class="t-text-accent font-semibold">25</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controles del riel Parallax Horizontal -->
+      <div id="horizontal-controls" class="flex items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-2 text-xs t-text-secondary">
+          <svg class="w-4 h-4 t-text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M15 6l6 6-6 6M9 6l-6 6 6 6"/></svg>
+          <span data-i18n="stays.dragHint">Arrastra, usa las flechas o desplaza horizontalmente</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="rail-prev" type="button" aria-label="Previous" class="w-10 h-10 rounded-full t-bg-card border t-border hover:border-ambar-400 t-text-primary flex items-center justify-center transition-all active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button id="rail-next" type="button" aria-label="Next" class="w-10 h-10 rounded-full t-bg-card border t-border hover:border-ambar-400 t-text-primary flex items-center justify-center transition-all active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor de Tarjetas -->
+      <div id="rooms-container" class="drag-rail flex gap-6 overflow-x-auto no-scrollbar pb-6 pt-2 scroll-smooth"></div>
+
+      <!-- Barra de progreso horizontal -->
+      <div id="horizontal-progress-wrap" class="mt-4 flex items-center gap-4">
+        <div class="flex-1 h-1.5 t-bg-card rounded-full overflow-hidden border t-border">
+          <div id="horizontal-progress-bar" class="h-full w-1/6 bg-gradient-to-r from-ambar-600 to-ambar-400 rounded-full transition-all duration-150"></div>
+        </div>
+        <span id="horizontal-progress-label" class="text-xs t-text-muted font-mono">0%</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN CINEMATOGRÁFICA DE SPA CON VIDEO DE FONDO (Lava & Water Wellness Spa)
+       Contacto dedicado de Spa: +506 8390 9305
+       ======================================================================== -->
+  <section id="spa-video" class="relative py-24 sm:py-32 overflow-hidden border-t t-border bg-[#0B1A16] text-lino-100">
+    <!-- Video ambiental de fondo -->
+    <div class="absolute inset-0 z-0 overflow-hidden">
+      <video
+        id="spa-bg-video"
+        src="imagenes de la wep/video spa.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+        class="w-full h-full object-cover opacity-35 scale-105 blur-[2px]"
+      ></video>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#0B1A16] via-[#0B1A16]/80 to-[#12241E]/70"></div>
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(217,130,43,0.18),transparent_60%)]"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Columna Editorial Izquierda -->
+        <div class="lg:col-span-7 reveal-up">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ambar-500/20 border border-ambar-400/45 text-ambar-400 text-xs font-semibold uppercase tracking-[0.2em] mb-6">
+            <span class="w-1.5 h-1.5 rounded-full bg-ambar-400"></span>
+            <span data-i18n="spa.eyebrow">Lava & Water Wellness Spa</span>
+          </div>
+
+          <h2 class="font-serif text-3xl sm:text-5xl lg:text-6xl text-lino-100 leading-tight text-reveal-trigger">
+            <span class="text-reveal-mask"><span class="text-reveal-line" data-i18n="spa.title1">Spa & Masajes</span></span><br />
+            <span class="text-reveal-mask"><span class="text-reveal-line delay-100 italic text-ambar-400 font-normal" data-i18n="spa.title2">en tu Villa o Cabina</span></span>
+          </h2>
+
+          <p class="mt-6 text-lino-100/85 text-base sm:text-lg leading-relaxed max-w-xl" data-i18n="spa.desc">
+            Déjate envolver por aromas tropicales, luz cálida de velas y técnicas terapéuticas profesionales. Sesiones de 60 minutos diseñadas para liberar tensiones después de explorar el Volcán Arenal.
+          </p>
+
+          <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl">
+            <div class="p-4 rounded-2xl bg-[#12241E]/85 backdrop-blur-md border border-lino-100/15">
+              <span class="block text-xs text-salvia mb-1" data-i18n="spa.m1">Relajante</span>
+              <strong class="font-serif text-xl text-ambar-400 price-display" data-crc="22450" data-usd="50">₡22.450</strong>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#12241E]/85 backdrop-blur-md border border-lino-100/15">
+              <span class="block text-xs text-salvia mb-1" data-i18n="spa.m2">Tejido profundo</span>
+              <strong class="font-serif text-xl text-ambar-400 price-display" data-crc="26940" data-usd="60">₡26.940</strong>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#12241E]/85 backdrop-blur-md border border-lino-100/15">
+              <span class="block text-xs text-salvia mb-1" data-i18n="spa.m3">Piedras calientes</span>
+              <strong class="font-serif text-xl text-ambar-400 price-display" data-crc="31430" data-usd="70">₡31.430</strong>
+            </div>
+          </div>
+
+          <div class="mt-9 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <a id="spa-section-wa-btn" href="https://wa.me/50683909305" target="_blank" rel="noopener noreferrer" class="btn-amber px-7 py-4 rounded-full text-sm font-semibold inline-flex items-center gap-2.5">
+              <span data-i18n="spa.cta">Reservar Spa · +506 8390 9305</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <span class="text-xs text-lino-100/70" data-i18n="spa.directLine">Línea directa de Spa y Lavandería: +506 8390 9305</span>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Marco Vertical 9:16 -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end scale-in-el">
+          <div class="relative w-full max-w-[320px] aspect-[9/16] rounded-[2rem] overflow-hidden border border-ambar-400/45 bg-[#12241E] shadow-2xl shadow-black/70">
+            <video
+              id="spa-card-video"
+              src="imagenes de la wep/video spa.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+              class="w-full h-full object-cover"
+            ></video>
+
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0B1A16]/90 via-transparent to-[#0B1A16]/30 pointer-events-none"></div>
+
+            <div class="absolute top-4 right-4 flex items-center gap-2 z-20">
+              <button id="spa-play-btn" type="button" title="Play / Pause" class="w-9 h-9 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-lino-100/20 text-lino-100 hover:border-ambar-400 flex items-center justify-center transition-colors">
+                <svg id="spa-play-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              </button>
+              <button id="spa-mute-btn" type="button" title="Mute / Unmute" class="w-9 h-9 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-lino-100/20 text-lino-100 hover:border-ambar-400 flex items-center justify-center transition-colors">
+                <svg id="spa-mute-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+            </div>
+
+            <div class="absolute bottom-4 inset-x-4 z-20 flex items-center justify-between gap-2">
+              <div>
+                <span class="block text-[10px] uppercase tracking-widest text-ambar-400 font-semibold">Lava & Water</span>
+                <span class="text-xs text-lino-100/90" data-i18n="spa.videoCaption">Ambiente real del Spa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN DE SERVICIOS ADICIONALES (3 LÍNEAS DEDICADAS DE WHATSAPP)
+       ======================================================================== -->
+  <section id="servicios" class="py-24 sm:py-32 t-bg-page border-t t-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-14 reveal-up">
+        <span class="text-xs uppercase tracking-[0.25em] t-text-accent font-semibold" data-i18n="srv.eyebrow">Servicios Adicionales</span>
+        <h2 class="mt-3 font-serif text-3xl sm:text-5xl t-text-primary leading-tight" data-i18n="srv.heading">Todo para una estancia sin preocupaciones</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 1. Masajes & Spa Privado (+506 8390 9305) -->
+        <div class="scale-in-el editorial-card p-7 rounded-3xl flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full t-badge border text-[10px] font-semibold uppercase tracking-widest mb-4">WhatsApp +506 8390 9305</span>
+            <h3 class="font-serif text-2xl t-text-primary" data-i18n="srv.spa.title">Masajes & Spa Privado</h3>
+            <p class="mt-2 text-sm t-text-secondary leading-relaxed" data-i18n="srv.spa.desc">
+              Sesiones de 60 minutos en Lava & Water Wellness Spa o directamente en tu habitación: relajante, tejido profundo y piedras calientes.
+            </p>
+          </div>
+          <a id="srv-spa-wa" href="https://wa.me/50683909305" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest t-text-accent hover:opacity-80 transition-opacity">
+            <span data-i18n="srv.spa.cta">Agendar Spa (+506 8390 9305)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 2. Lavandería (+506 8390 9305) — SOLO PAGO EN EFECTIVO -->
+        <div class="scale-in-el editorial-card p-7 rounded-3xl flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <span class="inline-block px-3 py-1 rounded-full t-badge border text-[10px] font-semibold uppercase tracking-widest">WhatsApp +506 8390 9305</span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-500 text-[10px] font-bold uppercase tracking-wider">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                <span data-i18n="srv.laundry.cashBadge">Solo pago en efectivo</span>
+              </span>
+            </div>
+            <h3 class="font-serif text-2xl t-text-primary" data-i18n="srv.laundry.title">Lavandería Diaria</h3>
+            <p class="mt-2 text-sm t-text-secondary leading-relaxed" data-i18n="srv.laundry.desc">
+              Disponible todos los días de 8:00 AM a 4:00 PM (₡2.245 / US$5 por kg). Entregas después del mediodía listas al día siguiente a las 10:00 AM. Este servicio se cancela únicamente en efectivo.
+            </p>
+          </div>
+          <a id="srv-laundry-wa" href="https://wa.me/50683909305" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest t-text-accent hover:opacity-80 transition-opacity">
+            <span data-i18n="srv.laundry.cta">Solicitar Lavandería (+506 8390 9305)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 3. Desayuno (+506 8343 2624) -->
+        <div class="scale-in-el editorial-card p-7 rounded-3xl flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full t-badge border text-[10px] font-semibold uppercase tracking-widest mb-4">WhatsApp +506 8343 2624</span>
+            <h3 class="font-serif text-2xl t-text-primary" data-i18n="srv.breakfast.title">Desayuno Típico & Fresco</h3>
+            <p class="mt-2 text-sm t-text-secondary leading-relaxed" data-i18n="srv.breakfast.desc">
+              Comienza tus mañanas en La Fortuna con café costarricense recién chorreado, frutas tropicales y opciones típicas preparadas al momento.
+            </p>
+          </div>
+          <a id="srv-breakfast-wa" href="https://wa.me/50683432624" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest t-text-accent hover:opacity-80 transition-opacity">
+            <span data-i18n="srv.breakfast.cta">Consultar Desayuno (+506 8343 2624)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 4. Tours & Experiencias (+506 8343 2624) -->
+        <div class="scale-in-el editorial-card p-7 rounded-3xl flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full t-badge border text-[10px] font-semibold uppercase tracking-widest mb-4">WhatsApp +506 8343 2624</span>
+            <h3 class="font-serif text-2xl t-text-primary" data-i18n="srv.tours.title">Tours & Experiencias</h3>
+            <p class="mt-2 text-sm t-text-secondary leading-relaxed" data-i18n="srv.tours.desc">
+              Puentes colgantes, caminatas al volcán, avistamiento de fauna, rafting, canopy, canyoning y entradas a aguas termales.
+            </p>
+          </div>
+          <a id="srv-tours-wa" href="https://wa.me/50683432624" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest t-text-accent hover:opacity-80 transition-opacity">
+            <span data-i18n="srv.tours.cta">Coordinar Tours (+506 8343 2624)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 5. Lockers / Guardaequipaje (+506 8451 0806) -->
+        <div class="scale-in-el editorial-card p-7 rounded-3xl flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full t-bg-pill border t-border t-text-sage text-[10px] font-semibold uppercase tracking-widest mb-4">WhatsApp +506 8451 0806</span>
+            <h3 class="font-serif text-2xl t-text-primary" data-i18n="srv.lockers.title">Lockers & Guardaequipaje</h3>
+            <p class="mt-2 text-sm t-text-secondary leading-relaxed" data-i18n="srv.lockers.desc">
+              ¿Llegas antes del check-in (2:00 PM) o sales tarde después del check-out (11:00 AM)? Resguardamos tu equipaje con total seguridad.
+            </p>
+          </div>
+          <a id="srv-lockers-wa" href="https://wa.me/50684510806" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest t-text-accent hover:opacity-80 transition-opacity">
+            <span data-i18n="srv.lockers.cta">Solicitar Locker (+506 8451 0806)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- 6. Métodos de Pago -->
+        <div class="scale-in-el editorial-card p-7 rounded-3xl flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full t-bg-pill border t-border t-text-sage text-[10px] font-semibold uppercase tracking-widest mb-4" data-i18n="srv.pay.badge">Pagos Flexibles</span>
+            <h3 class="font-serif text-2xl t-text-primary" data-i18n="srv.pay.title">Métodos de Pago</h3>
+            <p class="mt-2 text-sm t-text-secondary leading-relaxed" data-i18n="srv.pay.desc">
+              Aceptamos SINPE Móvil, tarjetas de crédito/débito, transferencia bancaria, PayPal y efectivo (CRC / USD).
+            </p>
+          </div>
+          <div class="mt-6 flex flex-wrap gap-2 text-[11px] t-text-secondary">
+            <span class="px-2.5 py-1 rounded-full t-bg-pill border t-border">SINPE Móvil</span>
+            <span class="px-2.5 py-1 rounded-full t-bg-pill border t-border" data-i18n="srv.pay.cards">Tarjetas</span>
+            <span class="px-2.5 py-1 rounded-full t-bg-pill border t-border" data-i18n="srv.pay.transfer">Transferencia</span>
+            <span class="px-2.5 py-1 rounded-full t-bg-pill border t-border" data-i18n="srv.pay.cash">Efectivo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       FOOTER & UBICACIÓN (CON LOGO OFICIAL SVG Y CERO REFERENCIAS EXTERNAS)
+       ======================================================================== -->
+  <footer id="ubicacion" class="t-bg-alt border-t t-border pt-20 pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b t-border text-sm">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl border t-border flex items-center justify-center" style="background-color: var(--logo-bg);">
+              <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Villas Boutique Logo">
+                <path d="M30 8C16.8 8 8 17.5 8 30C8 43.2 21.8 54.4 27.6 58.6C29.0 59.6 31.0 59.6 32.4 58.6C38.2 54.4 52 43.2 52 30C52 17.5 43.2 8 30 8Z" stroke="var(--logo-pin)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12.2 42.5L26.5 29.2C28.5 27.4 31.5 27.4 33.5 29.2L47.8 42.5" stroke="var(--logo-pin)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="24.2" y="38.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+                <rect x="31.2" y="38.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+                <rect x="24.2" y="45.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+                <rect x="31.2" y="45.2" width="4.6" height="4.6" rx="0.7" fill="var(--logo-window)"/>
+                <circle cx="55.5" cy="14.5" r="4.2" stroke="var(--logo-pin)" stroke-width="1.3"/>
+                <text x="55.5" y="16.4" text-anchor="middle" fill="var(--logo-pin)" font-size="5.4" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">R</text>
+              </svg>
+            </div>
+            <span class="font-serif text-2xl t-text-primary">Villas Boutique</span>
+          </div>
+          <p class="mt-4 t-text-secondary leading-relaxed" data-i18n="footer.about">
+            Villas y estudios boutique en La Fortuna de San Carlos, Alajuela, Costa Rica. Diseñados para el descanso auténtico cerca del Volcán Arenal.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-xs uppercase tracking-[0.2em] t-text-accent font-semibold mb-4" data-i18n="footer.locTitle">Ubicación</h4>
+          <p class="t-text-secondary leading-relaxed">
+            Calle 468, Barrio Sinaí<br />
+            (300 m norte del Banco Nacional)<br />
+            La Fortuna de San Carlos, Alajuela, Costa Rica
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-xs uppercase tracking-[0.2em] t-text-accent font-semibold mb-4" data-i18n="footer.contactTitle">Contacto & Horarios</h4>
+          <ul class="space-y-2 t-text-secondary">
+            <li><span data-i18n="footer.resLabel">Reservas y Lockers:</span> <a href="https://wa.me/50684510806" target="_blank" rel="noopener noreferrer" class="t-text-accent hover:underline font-semibold">+506 8451 0806</a></li>
+            <li><span data-i18n="footer.spaLabel">Spa & Lavandería:</span> <a href="https://wa.me/50683909305" target="_blank" rel="noopener noreferrer" class="t-text-accent hover:underline font-semibold">+506 8390 9305</a></li>
+            <li><span data-i18n="footer.toursLabel">Tours & Desayunos:</span> <a href="https://wa.me/50683432624" target="_blank" rel="noopener noreferrer" class="t-text-accent hover:underline font-semibold">+506 8343 2624</a></li>
+            <li class="pt-1">Check-in: <strong class="t-text-primary font-medium">2:00 PM</strong> · Check-out: <strong class="t-text-primary font-medium">11:00 AM</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs t-text-muted">
+        <p>© 2026 Villas Boutique · La Fortuna, Costa Rica.</p>
+        <p data-i18n="footer.directBooking">Reserva directa por WhatsApp · Sin intermediarios</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       BOTÓN FLOTANTE DE WHATSAPP RESERVAS (+506 8451 0806)
+       ======================================================================== -->
+  <a id="floating-wa-btn" href="https://wa.me/50684510806" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Reservations" class="fixed bottom-5 right-5 z-40 btn-amber px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 text-xs font-bold">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+    <span class="hidden sm:inline">+506 8451 0806</span>
+  </a>
+
+  <!-- ========================================================================
+       MODAL INTERACTIVO DE DETALLE DEL ALOJAMIENTO + GALERÍA COMPLETA DE FOTOS
+       ======================================================================== -->
+  <div id="room-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl t-bg-card border t-border shadow-2xl transform scale-95 transition-transform duration-300">
+      <!-- Botón cerrar -->
+      <button id="modal-close" type="button" aria-label="Close" class="absolute top-3.5 right-3.5 z-30 w-10 h-10 rounded-full bg-[#0B1A16]/80 backdrop-blur-md border border-lino-100/25 text-lino-100 hover:border-ambar-400 hover:bg-[#0B1A16] flex items-center justify-center transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+
+      <!-- Escenario principal del carrusel de fotos (sin texto tapando la fotografía) -->
+      <div id="modal-gallery-stage" class="relative h-72 sm:h-[420px] bg-[#0B1A16] img-fallback-bg overflow-hidden select-none">
+        <img id="modal-img" alt="" class="w-full h-full object-cover cursor-pointer" onerror="this.onerror=null; this.src=FALLBACK_IMAGE;" />
+
+        <!-- Contador de fotos y botón de ajuste de encuadre -->
+        <div class="absolute top-3.5 left-3.5 z-20 flex items-center gap-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1A16]/80 backdrop-blur-md border border-lino-100/20 text-lino-100 text-xs font-semibold">
+            <svg class="w-3.5 h-3.5 text-ambar-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="modal-photo-counter">1 / 1</span>
+          </div>
+          <button id="modal-fit-toggle" type="button" title="Ajustar encuadre" class="px-3 py-1.5 rounded-full bg-[#0B1A16]/80 backdrop-blur-md border border-lino-100/20 text-lino-100/90 hover:border-ambar-400 text-[11px] font-medium transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-ambar-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span id="modal-fit-label" data-i18n="modal.fitFull">Ver completa</span>
+          </button>
+        </div>
+
+        <!-- Flecha Anterior -->
+        <button id="modal-prev-photo" type="button" aria-label="Foto anterior" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-lino-100/25 text-lino-100 hover:border-ambar-400 hover:bg-[#0B1A16] flex items-center justify-center transition-all active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <!-- Flecha Siguiente -->
+        <button id="modal-next-photo" type="button" aria-label="Foto siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-lino-100/25 text-lino-100 hover:border-ambar-400 hover:bg-[#0B1A16] flex items-center justify-center transition-all active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
+        <!-- Indicador sutil para deslizar en móvil -->
+        <div class="absolute bottom-3 inset-x-0 flex justify-center pointer-events-none">
+          <span class="px-3 py-1 rounded-full bg-[#0B1A16]/65 backdrop-blur-sm text-[10px] uppercase tracking-widest text-lino-100/80" data-i18n="modal.swipeHint">Desliza o usa las flechas para recorrer toda la cabina</span>
+        </div>
+      </div>
+
+      <!-- Tira interactiva de miniaturas -->
+      <div class="px-4 sm:px-6 py-3 t-bg-surface border-b t-border">
+        <div id="modal-thumbs" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+
+      <!-- Contenido y detalles de la cabina -->
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b t-border">
+          <div>
+            <span id="modal-collection" class="px-3 py-1 rounded-full t-badge border text-[11px] font-semibold uppercase tracking-widest"></span>
+            <h3 id="modal-title" class="mt-2.5 font-serif text-2xl sm:text-4xl t-text-primary leading-tight"></h3>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="block text-[11px] uppercase tracking-widest t-text-muted" data-i18n="modal.rateLabel">Tarifa por noche (2 pers.)</span>
+            <span id="modal-price" class="font-serif text-2xl sm:text-3xl t-text-accent font-semibold"></span>
+          </div>
+        </div>
+
+        <p id="modal-summary" class="t-text-secondary text-sm sm:text-base leading-relaxed"></p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl t-bg-pill border t-border">
+            <span class="block t-text-muted mb-1" data-i18n="modal.capLabel">Capacidad</span>
+            <strong id="modal-capacity" class="t-text-primary font-semibold"></strong>
+          </div>
+          <div class="p-3.5 rounded-2xl t-bg-pill border t-border">
+            <span class="block t-text-muted mb-1" data-i18n="modal.floorLabel">Nivel</span>
+            <strong id="modal-floor" class="t-text-primary font-semibold"></strong>
+          </div>
+          <div class="p-3.5 rounded-2xl t-bg-pill border t-border">
+            <span class="block t-text-muted mb-1">Check-in</span>
+            <strong class="t-text-primary font-semibold">2:00 PM</strong>
+          </div>
+          <div class="p-3.5 rounded-2xl t-bg-pill border t-border">
+            <span class="block t-text-muted mb-1">Check-out</span>
+            <strong class="t-text-primary font-semibold">11:00 AM</strong>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs uppercase tracking-[0.2em] t-text-accent font-semibold mb-3" data-i18n="modal.includes">Incluye en tu estancia</h4>
+          <div id="modal-amenities" class="flex flex-wrap gap-2 text-xs t-text-primary"></div>
+        </div>
+
+        <div class="p-5 rounded-2xl t-bg-pill border t-border">
+          <h4 class="text-xs uppercase tracking-[0.2em] t-text-secondary font-semibold mb-3" data-i18n="modal.datesTitle">Fechas estimadas (opcional)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="wa-checkin" class="block text-[11px] t-text-muted mb-1" data-i18n="modal.checkin">Llegada</label>
+              <input id="wa-checkin" type="date" class="w-full px-3.5 py-2.5 rounded-xl t-bg-input border t-border t-text-primary text-xs focus:outline-none focus:border-ambar-400" />
+            </div>
+            <div>
+              <label for="wa-checkout" class="block text-[11px] t-text-muted mb-1" data-i18n="modal.checkout">Salida</label>
+              <input id="wa-checkout" type="date" class="w-full px-3.5 py-2.5 rounded-xl t-bg-input border t-border t-text-primary text-xs focus:outline-none focus:border-ambar-400" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <span class="text-xs t-text-sage font-medium" data-i18n="modal.directNote">Atención directa · Respuesta inmediata por WhatsApp</span>
+          <a id="modal-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-amber w-full sm:w-auto px-7 py-3.5 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <span data-i18n="modal.waCta">Reservar por WhatsApp (+506 8451 0806)</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: MEDIA_CONFIG + TEMA CLARO/OSCURO + I18N (ES/EN) + 25 ALOJAMIENTOS
+       ======================================================================== -->
+  <script>
+    /* ==========================================================================
+       1. CONFIGURACIÓN CENTRAL DE MEDIOS (MEDIA_CONFIG) Y RESPALDO VERIFICADO
+       ========================================================================== */
+
+    const MEDIA_CONFIG = {
+      FALLBACK_IMAGE: 'imagenes de la wep/portada principal.png',
+      hero: 'imagenes de la wep/portada principal.png',
+      experience: [
+        'imagenes de la wep/vista cama volcan.jpg', // 1. Despertar frente al volcán
+        'imagenes de la wep/jacuzzi vista arriba.jpg', // 2. Jacuzzi
+        'imagenes de la wep/privacidad.jpg', // 3. Privacidad
+        'imagenes de la wep/masaje lava and water.PNG', // 4. Masaje Lava & Water
+      ],
+      rooms: {
+        "1": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/private-two.jpg",
+        "2": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-01.jpg",
+        "3": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-01-dic.jpg",
+        "4": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/ground-double.jpg",
+        "5": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-2952d.jpg",
+        "6": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-2952d.jpg",
+        "7": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/mapache-7-relax-v2.jpg",
+        "8": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-8-principal.jpg",
+        "9": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-01.jpg",
+        "10": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/easy-access.jpg",
+        "11": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-01.jpg",
+        "12": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-01.jpg",
+        "13": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/upstairs-garden.jpg",
+        "14": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/upstairs-garden-two.jpg",
+        "15": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/volcano.jpg",
+        "16": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/volcano.jpg",
+        "17": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa.jpg",
+        "18": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-couple.jpg",
+        "19": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-2-3-main.jpg",
+        "20": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-3-main-jacuzzi.jpg",
+        "21": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/buddha-terrace.jpg",
+        "22": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-cover-night.jpg",
+        "23": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa.jpg",
+        "24": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio.jpg",
+        "25": "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa.jpg"
+},
+      galleries: {
+        "1": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/private-two.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/arenal-3-parqueo.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-1-10.jpg"
+        ],
+        "2": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/arenal-3-parqueo.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/atardecer-2-10-dormitorio.jpg"
+        ],
+        "3": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-01-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/arenal-3-parqueo.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-02-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-03-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-04-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-05-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-06-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-07-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-08-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-arenal-3-09-dic.jpg"
+        ],
+        "4": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/ground-double.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/arenal-3-parqueo.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-02-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-03-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-04-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-05-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-06-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-07-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-08-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-09-dic.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-fortuna-4-10-dic.jpg"
+        ],
+        "5": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-2952d.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/arenal-3-parqueo.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-32aea.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-64bf9.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-6660a.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-677e8.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-949cb.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-a579e.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-b54bd.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-e3e48.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-e694c.jpg"
+        ],
+        "6": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-2952d.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/arenal-3-parqueo.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-32aea.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-64bf9.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-6660a.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-677e8.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-949cb.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-a579e.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-b54bd.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-e3e48.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/coati-galeria-e694c.jpg"
+        ],
+        "7": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/mapache-7-relax-v2.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/mapache-7-bano.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/mapache-7-cocina.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/mapache-7-dormitorio-sofa.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/mapache-7-dormitorio-tv.jpg"
+        ],
+        "8": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/studio-8-principal.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-8-galeria-10.jpg"
+        ],
+        "9": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-9-galeria-10.jpg"
+        ],
+        "10": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/easy-access.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-10-09.jpg"
+        ],
+        "11": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/garden.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/jacuzzis-area-11-12-14-15.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg"
+        ],
+        "12": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-11-12-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/garden.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/jacuzzis-area-11-12-14-15.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg"
+        ],
+        "13": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/upstairs-garden.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/jacuzzis-area-11-12-14-15.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-14-09.jpg"
+        ],
+        "14": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/upstairs-garden-two.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/jacuzzis-area-11-12-14-15.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/superior-vista-15-09.jpg"
+        ],
+        "15": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/volcano.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg"
+        ],
+        "16": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/volcano.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/deluxe-vista-16-17-09.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/parqueo-interno-seguro.jpg"
+        ],
+        "17": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-pura-vida-09.jpg"
+        ],
+        "18": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/villa-couple.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-09.jpg"
+        ],
+        "19": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-2-3-main.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-09.jpg"
+        ],
+        "20": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-3-main-jacuzzi.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-3-photo-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/rainforest-wellness-09.jpg"
+        ],
+        "21": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/buddha-terrace.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-1-09.jpg"
+        ],
+        "22": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-cover-night.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/green-buddha-3-09.jpg"
+        ],
+        "23": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-villa-09.jpg"
+        ],
+        "24": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-01.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-02.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-03.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-04.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-05.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-06.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-07.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-08.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/firebush-studio-09.jpg"
+        ],
+        "25": [
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa10.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa2.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa3.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa4.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa5.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa6.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa7.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa8.jpg",
+                "https://bot-cabinas-la-fortuna.vercel.app/catalogo/romantic-villa9.jpg"
+        ]
+}
+    };
+    const FALLBACK_IMAGE = MEDIA_CONFIG.FALLBACK_IMAGE;
+
+    // NÚMEROS DE WHATSAPP POR DEPARTAMENTO
+    const PHONE_RESERVATIONS    = '50684510806'; // Reservas Villas/Estudios, Lockers, Contacto General, Modal, Flotante
+    const PHONE_SPA_LAUNDRY     = '50683909305'; // Lava & Water Wellness Spa + Lavandería (solo efectivo)
+    const PHONE_TOURS_BREAKFAST = '50683432624'; // Tours & Desayunos
+
+    /* ==========================================================================
+       2. DICCIONARIO BILINGÜE COMPLETO (ESPAÑOL / ENGLISH)
+       ========================================================================== */
+    const I18N = {
+      es: {
+        'nav.experience': 'La Experiencia',
+        'nav.stays': 'Alojamientos (25)',
+        'nav.spa': 'Spa & Bienestar',
+        'nav.services': 'Servicios',
+        'nav.location': 'Ubicación',
+        'nav.book': 'Reservar',
+        'hero.badge': 'Barrio Sinaí · La Fortuna, Volcán Arenal',
+        'hero.title1': 'Refugios boutique entre',
+        'hero.title2': 'la selva y el atardecer',
+        'hero.title3': 'del Volcán Arenal.',
+        'hero.subtitle': 'Villas y estudios privados con jacuzzis exclusivos, camas King, WiFi +500 Mbps y la serenidad tropical de Costa Rica a pocos minutos del corazón de La Fortuna.',
+        'hero.ctaPrimary': 'Explorar los 25 alojamientos',
+        'hero.ctaSecondary': 'Consultar por WhatsApp · +506 8451 0806',
+        'amenity.king': 'Cama King',
+        'amenity.ac': 'Aire Acondicionado',
+        'amenity.kitchen': 'Cocina Equipada',
+        'amenity.parking': 'Parqueo Seguro',
+        'exp.eyebrow': 'La Experiencia en La Fortuna',
+        'exp.heading': 'Cuatro momentos que definen tu estancia',
+        'exp.c1.title': 'Despertar frente al Volcán Arenal',
+        'exp.c1.desc': 'Contempla la silueta imponente del Volcán Arenal y el Cerro Chato desde nuestros estudios en segundo piso, las terrazas de Firebush o los miradores panorámicos de Romantic & Wellness Villa.',
+        'exp.c2.title': 'Jacuzzi Privado al Atardecer',
+        'exp.c2.desc': 'Sumérgete en agua tibia bajo el cielo de La Fortuna en terrazas reservadas, jardines privados y opciones sin límite de horario en The Green Buddha y Firebush.',
+        'exp.c3.title': 'Naturaleza y Privacidad Total',
+        'exp.c3.desc': 'Ubicados en el tranquilo Barrio Sinaí (300 m norte del Banco Nacional), rodeados de vegetación tropical, parqueo seguro, WiFi +500 Mbps y acceso rápido al centro.',
+        'exp.c4.title': 'Spa Privado y Descanso Absoluto',
+        'exp.c4.desc': 'Eleva tu viaje con masajes terapéuticos en Lava & Water Wellness Spa o en la privacidad de tu villa, servicio de lavandería diaria y tours a medida por toda la zona.',
+        'stays.eyebrow': '4 Colecciones Exclusivas · 25 Alojamientos',
+        'stays.heading': 'Explora Villas Boutique',
+        'stays.subtitle': 'Desliza horizontalmente para disfrutar el parallax en cada villa o alterna a la cuadrícula completa para comparar las 25 opciones.',
+        'stays.viewParallax': 'Parallax Horizontal',
+        'stays.viewGrid': 'Cuadrícula Completa',
+        'stays.dragHint': 'Arrastra, usa las flechas o desplaza horizontalmente',
+        'stays.showing': 'Mostrando',
+        'col.all': 'Todas las Colecciones (25)',
+        'filter.all': 'Todos',
+        'filter.studios': 'Estudios',
+        'filter.villas': 'Villas',
+        'filter.jacuzzi': 'Con Jacuzzi',
+        'filter.noJacuzzi': 'Sin Jacuzzi',
+        'filter.pool': 'Con Piscina',
+        'filter.view': 'Vista al Volcán',
+        'price.rangeLabel': 'Rango:',
+        'price.all': 'Todos',
+        'sort.label': 'Ordenar por precio:',
+        'sort.featured': 'Destacados',
+        'sort.asc': 'Precio: Menor a Mayor',
+        'sort.desc': 'Precio: Mayor a Menor',
+        'spa.eyebrow': 'Lava & Water Wellness Spa',
+        'spa.title1': 'Spa & Masajes',
+        'spa.title2': 'en tu Villa o Cabina',
+        'spa.desc': 'Déjate envolver por aromas tropicales, luz cálida de velas y técnicas terapéuticas profesionales. Sesiones de 60 minutos diseñadas para liberar tensiones después de explorar el Volcán Arenal.',
+        'spa.m1': 'Relajante',
+        'spa.m2': 'Tejido profundo',
+        'spa.m3': 'Piedras calientes',
+        'spa.cta': 'Reservar Spa · +506 8390 9305',
+        'spa.directLine': 'Línea directa de Spa y Lavandería: +506 8390 9305',
+        'spa.videoCaption': 'Ambiente real del Spa',
+        'srv.eyebrow': 'Servicios Adicionales',
+        'srv.heading': 'Todo para una estancia sin preocupaciones',
+        'srv.spa.title': 'Masajes & Spa Privado',
+        'srv.spa.desc': 'Sesiones de 60 minutos en Lava & Water Wellness Spa o directamente en tu habitación: relajante, tejido profundo y piedras calientes.',
+        'srv.spa.cta': 'Agendar Spa (+506 8390 9305)',
+        'srv.laundry.cashBadge': 'Solo pago en efectivo',
+        'srv.laundry.title': 'Lavandería Diaria',
+        'srv.laundry.desc': 'Disponible todos los días de 8:00 AM a 4:00 PM (₡2.245 / US$5 por kg). Entregas después del mediodía listas al día siguiente a las 10:00 AM. Este servicio se cancela únicamente en efectivo.',
+        'srv.laundry.cta': 'Solicitar Lavandería (+506 8390 9305)',
+        'srv.breakfast.title': 'Desayuno Típico & Fresco',
+        'srv.breakfast.desc': 'Comienza tus mañanas en La Fortuna con café costarricense recién chorreado, frutas tropicales y opciones típicas preparadas al momento.',
+        'srv.breakfast.cta': 'Consultar Desayuno (+506 8343 2624)',
+        'srv.tours.title': 'Tours & Experiencias',
+        'srv.tours.desc': 'Puentes colgantes, caminatas al volcán, avistamiento de fauna, rafting, canopy, canyoning y entradas a aguas termales.',
+        'srv.tours.cta': 'Coordinar Tours (+506 8343 2624)',
+        'srv.lockers.title': 'Lockers & Guardaequipaje',
+        'srv.lockers.desc': '¿Llegas antes del check-in (2:00 PM) o sales tarde después del check-out (11:00 AM)? Resguardamos tu equipaje con total seguridad.',
+        'srv.lockers.cta': 'Solicitar Locker (+506 8451 0806)',
+        'srv.pay.badge': 'Pagos Flexibles',
+        'srv.pay.title': 'Métodos de Pago',
+        'srv.pay.desc': 'Aceptamos SINPE Móvil, tarjetas de crédito/débito, transferencia bancaria, PayPal y efectivo (CRC / USD).',
+        'srv.pay.cards': 'Tarjetas',
+        'srv.pay.transfer': 'Transferencia',
+        'srv.pay.cash': 'Efectivo',
+        'footer.about': 'Villas y estudios boutique en La Fortuna de San Carlos, Alajuela, Costa Rica. Diseñados para el descanso auténtico cerca del Volcán Arenal.',
+        'footer.locTitle': 'Ubicación',
+        'footer.contactTitle': 'Contacto & Horarios',
+        'footer.resLabel': 'Reservas y Lockers:',
+        'footer.spaLabel': 'Spa & Lavandería:',
+        'footer.toursLabel': 'Tours & Desayunos:',
+        'footer.directBooking': 'Reserva directa por WhatsApp · Sin intermediarios',
+        'modal.rateLabel': 'Tarifa por noche',
+        'modal.capLabel': 'Capacidad',
+        'modal.floorLabel': 'Nivel',
+        'modal.includes': 'Incluye en tu estancia',
+        'modal.datesTitle': 'Fechas estimadas (opcional)',
+        'modal.checkin': 'Llegada',
+        'modal.checkout': 'Salida',
+        'modal.directNote': 'Atención directa · Respuesta inmediata por WhatsApp',
+        'modal.waCta': 'Reservar por WhatsApp (+506 8451 0806)',
+        'card.perNight': 'por noche',
+        'card.details': 'Ver detalles',
+        'card.emptyTitle': 'No hay alojamientos con este filtro',
+        'card.emptyBtn': 'Ver todos los alojamientos',
+        'card.photos': 'fotos',
+        'modal.swipeHint': 'Desliza o usa las flechas para recorrer toda la cabina',
+        'modal.fitFull': 'Ver completa',
+        'modal.fitFill': 'Llenar marco',
+      },
+      en: {
+        'nav.experience': 'The Experience',
+        'nav.stays': 'Stays (25)',
+        'nav.spa': 'Spa & Wellness',
+        'nav.services': 'Services',
+        'nav.location': 'Location',
+        'nav.book': 'Book Now',
+        'hero.badge': 'Barrio Sinaí · La Fortuna, Arenal Volcano',
+        'hero.title1': 'Boutique sanctuaries between',
+        'hero.title2': 'the rainforest and sunset',
+        'hero.title3': 'of Arenal Volcano.',
+        'hero.subtitle': 'Private villas and studios featuring exclusive jacuzzis, King beds, +500 Mbps WiFi, and Costa Rican tropical serenity just minutes from downtown La Fortuna.',
+        'hero.ctaPrimary': 'Explore all 25 stays',
+        'hero.ctaSecondary': 'Inquire on WhatsApp · +506 8451 0806',
+        'amenity.king': 'King Bed',
+        'amenity.ac': 'Air Conditioning',
+        'amenity.kitchen': 'Equipped Kitchen',
+        'amenity.parking': 'Secure Parking',
+        'exp.eyebrow': 'The La Fortuna Experience',
+        'exp.heading': 'Four moments that define your stay',
+        'exp.c1.title': 'Waking Up to Arenal Volcano',
+        'exp.c1.desc': 'Take in the majestic silhouette of Arenal Volcano and Cerro Chato from our second-floor studios, Firebush terraces, or the panoramic decks at Romantic & Wellness Villa.',
+        'exp.c2.title': 'Private Sunset Jacuzzi',
+        'exp.c2.desc': 'Unwind in warm water under the La Fortuna sky in secluded terraces, private gardens, and 24-hour jacuzzi options at The Green Buddha and Firebush.',
+        'exp.c3.title': 'Nature & Total Privacy',
+        'exp.c3.desc': 'Located in peaceful Barrio Sinaí (300 m north of Banco Nacional), surrounded by tropical greenery, secure parking, +500 Mbps WiFi, and quick town access.',
+        'exp.c4.title': 'Private Spa & Absolute Rest',
+        'exp.c4.desc': 'Elevate your getaway with therapeutic massages at Lava & Water Wellness Spa or in your villa, daily laundry service, and tailored local tours.',
+        'stays.eyebrow': '4 Exclusive Collections · 25 Stays',
+        'stays.heading': 'Explore Villas Boutique',
+        'stays.subtitle': 'Swipe horizontally to experience inner-image parallax or switch to Full Grid View to compare all 25 villas and studios.',
+        'stays.viewParallax': 'Horizontal Parallax',
+        'stays.viewGrid': 'Full Grid View',
+        'stays.dragHint': 'Drag, use arrows, or scroll horizontally',
+        'stays.showing': 'Showing',
+        'col.all': 'All Collections (25)',
+        'filter.all': 'All',
+        'filter.studios': 'Studios',
+        'filter.villas': 'Villas',
+        'filter.jacuzzi': 'With Jacuzzi',
+        'filter.noJacuzzi': 'No Jacuzzi',
+        'filter.pool': 'Private Pool',
+        'filter.view': 'Volcano View',
+        'price.rangeLabel': 'Price:',
+        'price.all': 'All',
+        'sort.label': 'Sort by price:',
+        'sort.featured': 'Featured',
+        'sort.asc': 'Price: Low to High',
+        'sort.desc': 'Price: High to Low',
+        'spa.eyebrow': 'Lava & Water Wellness Spa',
+        'spa.title1': 'Private Spa & Massage',
+        'spa.title2': 'in Your Villa or Cabin',
+        'spa.desc': 'Surrender to tropical aromas, warm candlelight, and professional therapeutic bodywork. 60-minute sessions crafted to melt away tension after exploring Arenal Volcano.',
+        'spa.m1': 'Relaxing',
+        'spa.m2': 'Deep Tissue',
+        'spa.m3': 'Hot Stones',
+        'spa.cta': 'Book Spa · +506 8390 9305',
+        'spa.directLine': 'Direct Spa & Laundry line: +506 8390 9305',
+        'spa.videoCaption': 'Real Spa Atmosphere',
+        'srv.eyebrow': 'Additional Services',
+        'srv.heading': 'Everything for an effortless stay',
+        'srv.spa.title': 'Private Spa & Massages',
+        'srv.spa.desc': '60-minute sessions at Lava & Water Wellness Spa or in the privacy of your room: relaxing, deep tissue, and hot stone therapy.',
+        'srv.spa.cta': 'Book Spa (+506 8390 9305)',
+        'srv.laundry.cashBadge': 'Cash only',
+        'srv.laundry.title': 'Daily Laundry Service',
+        'srv.laundry.desc': 'Available daily from 8:00 AM to 4:00 PM (US$5 / ₡2,245 per kg). Drop-offs after noon are ready the next day at 10:00 AM. Payment for this service is cash only.',
+        'srv.laundry.cta': 'Request Laundry (+506 8390 9305)',
+        'srv.breakfast.title': 'Fresh Local Breakfast',
+        'srv.breakfast.desc': 'Start your La Fortuna mornings with freshly brewed Costa Rican coffee, tropical fruit, and traditional dishes made to order.',
+        'srv.breakfast.cta': 'Inquire Breakfast (+506 8343 2624)',
+        'srv.tours.title': 'Tours & Experiences',
+        'srv.tours.desc': 'Hanging bridges, volcano hikes, wildlife spotting, rafting, ziplining, canyoning, and hot springs passes.',
+        'srv.tours.cta': 'Plan Your Tours (+506 8343 2624)',
+        'srv.lockers.title': 'Lockers & Luggage Storage',
+        'srv.lockers.desc': 'Arriving before check-in (2:00 PM) or leaving after check-out (11:00 AM)? We securely store your luggage.',
+        'srv.lockers.cta': 'Request Locker (+506 8451 0806)',
+        'srv.pay.badge': 'Flexible Payments',
+        'srv.pay.title': 'Payment Methods',
+        'srv.pay.desc': 'We accept SINPE Móvil, credit/debit cards, bank transfer, PayPal, and cash (CRC / USD).',
+        'srv.pay.cards': 'Cards',
+        'srv.pay.transfer': 'Bank Transfer',
+        'srv.pay.cash': 'Cash',
+        'footer.about': 'Boutique villas and studios in La Fortuna de San Carlos, Alajuela, Costa Rica. Crafted for authentic rest near Arenal Volcano.',
+        'footer.locTitle': 'Location',
+        'footer.contactTitle': 'Contact & Hours',
+        'footer.resLabel': 'Reservations & Lockers:',
+        'footer.spaLabel': 'Spa & Laundry:',
+        'footer.toursLabel': 'Tours & Breakfast:',
+        'footer.directBooking': 'Direct WhatsApp Booking · No middlemen',
+        'modal.rateLabel': 'Nightly rate',
+        'modal.capLabel': 'Capacity',
+        'modal.floorLabel': 'Level',
+        'modal.includes': 'Included in your stay',
+        'modal.datesTitle': 'Estimated dates (optional)',
+        'modal.checkin': 'Check-in',
+        'modal.checkout': 'Check-out',
+        'modal.directNote': 'Direct assistance · Fast reply on WhatsApp',
+        'modal.waCta': 'Book on WhatsApp (+506 8451 0806)',
+        'card.perNight': 'per night',
+        'card.details': 'View details',
+        'card.emptyTitle': 'No stays match this filter',
+        'card.emptyBtn': 'Show all stays',
+        'card.photos': 'photos',
+        'modal.swipeHint': 'Swipe or use the arrows to explore the entire stay',
+        'modal.fitFull': 'Fit photo',
+        'modal.fitFill': 'Fill frame',
+      }
+    };
+
+    /* ==========================================================================
+       3. CATÁLOGO COMPLETO DE LOS 25 ALOJAMIENTOS (ES + EN)
+       ========================================================================== */
+    const BASE_AMENITIES = {
+      es: ['Aire acondicionado', 'WiFi +500 Mbps', 'Cama King', 'Cocina equipada', 'Smart TV', 'Agua caliente', 'Parqueo seguro'],
+      en: ['Air Conditioning', '+500 Mbps WiFi', 'King Bed', 'Equipped Kitchen', 'Smart TV', 'Hot Water', 'Secure Parking']
+    };
+
+    const ROOMS_DATA = [
+      {
+            "id": 1,
+            "name": "Studio Atardecer #1",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 49000,
+            "usd": 109,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Jacuzzi privado en terraza trasera (8:00 AM – 10:00 PM) · Cama King · Sofá.",
+                  "en": "2nd floor · Private jacuzzi on back terrace (8:00 AM – 10:00 PM) · King bed · Sofa."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado en terraza trasera",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM",
+                        "Sofá"
+                  ],
+                  "en": [
+                        "Private jacuzzi on back terrace",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM",
+                        "Sofa"
+                  ]
+            }
+      },
+      {
+            "id": 2,
+            "name": "Studio Atardecer #2",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 49000,
+            "usd": 109,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 4 personas",
+                  "en": "Up to 4 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Jacuzzi privado en terraza trasera (8:00 AM – 10:00 PM) · Cama King · Sofá-cama.",
+                  "en": "2nd floor · Private jacuzzi on back terrace (8:00 AM – 10:00 PM) · King bed · Sofa bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado en terraza trasera",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM",
+                        "Sofá-cama"
+                  ],
+                  "en": [
+                        "Private jacuzzi on back terrace",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM",
+                        "Sofa bed"
+                  ]
+            }
+      },
+      {
+            "id": 3,
+            "name": "Studio Arenal #3",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 40000,
+            "usd": 89,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 4 personas",
+                  "en": "Up to 4 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi completamente privado (8:00 AM – 10:00 PM) · Cama King · Sofá-cama.",
+                  "en": "Ground floor · Fully private jacuzzi (8:00 AM – 10:00 PM) · King bed · Sofa bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi completamente privado",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM",
+                        "Sofá-cama"
+                  ],
+                  "en": [
+                        "Fully private jacuzzi",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM",
+                        "Sofa bed"
+                  ]
+            }
+      },
+      {
+            "id": 4,
+            "name": "Studio Fortuna #4",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 40000,
+            "usd": 89,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 4 personas",
+                  "en": "Up to 4 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi completamente privado (8:00 AM – 10:00 PM) · Cama King · Sofá-cama doble.",
+                  "en": "Ground floor · Fully private jacuzzi (8:00 AM – 10:00 PM) · King bed · Double sofa bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi completamente privado",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM",
+                        "Sofá-cama doble"
+                  ],
+                  "en": [
+                        "Fully private jacuzzi",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM",
+                        "Double sofa bed"
+                  ]
+            }
+      },
+      {
+            "id": 5,
+            "name": "Studio Coati #5",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 35000,
+            "usd": 78,
+            "tags": [
+                  "studio",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Opción económica · Sin jacuzzi · Cama King · Cocina equipada.",
+                  "en": "Ground floor · Budget-friendly · No jacuzzi · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Acceso cómodo en planta baja",
+                        "Opción más económica"
+                  ],
+                  "en": [
+                        "Easy ground-floor access",
+                        "Best value option"
+                  ]
+            }
+      },
+      {
+            "id": 6,
+            "name": "Studio Coati #6",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 35000,
+            "usd": 78,
+            "tags": [
+                  "studio",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Opción económica · Sin jacuzzi · Cama King · Cocina equipada.",
+                  "en": "Ground floor · Budget-friendly · No jacuzzi · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Acceso cómodo en planta baja",
+                        "Opción más económica"
+                  ],
+                  "en": [
+                        "Easy ground-floor access",
+                        "Best value option"
+                  ]
+            }
+      },
+      {
+            "id": 7,
+            "name": "Studio Mapache #7",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 40000,
+            "usd": 89,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi privado dentro del estudio · Cama King · Cocina pequeña equipada · Sofá-cama doble.",
+                  "en": "Ground floor · Private indoor jacuzzi · King bed · Kitchenette · Double sofa bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado interior",
+                        "Sofá-cama doble"
+                  ],
+                  "en": [
+                        "Private indoor jacuzzi",
+                        "Double sofa bed"
+                  ]
+            }
+      },
+      {
+            "id": 8,
+            "name": "Studio Superior Deluxe #8",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 39000,
+            "usd": 87,
+            "tags": [
+                  "studio",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 4 personas",
+                  "en": "Up to 4 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Sin jacuzzi · Cama King · Sofá-cama · Cocina equipada.",
+                  "en": "2nd floor · No jacuzzi · King bed · Sofa bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Sofá-cama",
+                        "Espacio amplio para hasta 4 personas"
+                  ],
+                  "en": [
+                        "Sofa bed",
+                        "Spacious layout for up to 4 guests"
+                  ]
+            }
+      },
+      {
+            "id": 9,
+            "name": "Studio Superior Deluxe #9",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 39000,
+            "usd": 87,
+            "tags": [
+                  "studio",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 4 personas",
+                  "en": "Up to 4 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Sin jacuzzi · Cama King · Sofá-cama · Cocina equipada.",
+                  "en": "2nd floor · No jacuzzi · King bed · Sofa bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Sofá-cama",
+                        "Espacio amplio para hasta 4 personas"
+                  ],
+                  "en": [
+                        "Sofa bed",
+                        "Spacious layout for up to 4 guests"
+                  ]
+            }
+      },
+      {
+            "id": 10,
+            "name": "Studio Superior #10",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 40000,
+            "usd": 89,
+            "tags": [
+                  "studio",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja (sin gradas)",
+                  "en": "Ground floor (step-free)"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja con acceso sin escaleras · Sin jacuzzi · Cama King · Cocina equipada.",
+                  "en": "Step-free ground floor · No jacuzzi · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Acceso sin escaleras"
+                  ],
+                  "en": [
+                        "Step-free access"
+                  ]
+            }
+      },
+      {
+            "id": 11,
+            "name": "Studio Deluxe #11",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 45000,
+            "usd": 100,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi de uso exclusivo en jardín compartido (8:00 AM – 10:00 PM) · Cama King.",
+                  "en": "Ground floor · Exclusive-use jacuzzi in shared garden (8:00 AM – 10:00 PM) · King bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi exclusivo en jardín compartido",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM"
+                  ],
+                  "en": [
+                        "Exclusive-use jacuzzi in shared garden",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM"
+                  ]
+            }
+      },
+      {
+            "id": 12,
+            "name": "Studio Deluxe #12",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 45000,
+            "usd": 100,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi de uso exclusivo en jardín compartido (8:00 AM – 10:00 PM) · Cama King.",
+                  "en": "Ground floor · Exclusive-use jacuzzi in shared garden (8:00 AM – 10:00 PM) · King bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi exclusivo en jardín compartido",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM"
+                  ],
+                  "en": [
+                        "Exclusive-use jacuzzi in shared garden",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM"
+                  ]
+            }
+      },
+      {
+            "id": 13,
+            "name": "Studio Superior Vista #14",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 55000,
+            "usd": 122,
+            "tags": [
+                  "studio",
+                  "jacuzzi",
+                  "vista"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Jacuzzi exclusivo en jardín de planta baja (8:00 AM – 10:00 PM) · Cama King · Cocina equipada.",
+                  "en": "2nd floor · Exclusive jacuzzi in ground-floor garden (8:00 AM – 10:00 PM) · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi exclusivo en jardín compartido",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM",
+                        "Vista elevada"
+                  ],
+                  "en": [
+                        "Exclusive jacuzzi in shared garden",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM",
+                        "Elevated view"
+                  ]
+            }
+      },
+      {
+            "id": 14,
+            "name": "Studio Superior Vista #15",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 55000,
+            "usd": 122,
+            "tags": [
+                  "studio",
+                  "jacuzzi",
+                  "vista"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Jacuzzi exclusivo en jardín de planta baja (8:00 AM – 10:00 PM) · Cama King · Cocina equipada.",
+                  "en": "2nd floor · Exclusive jacuzzi in ground-floor garden (8:00 AM – 10:00 PM) · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi exclusivo en jardín compartido",
+                        "Horario jacuzzi 8:00 AM – 10:00 PM",
+                        "Vista elevada"
+                  ],
+                  "en": [
+                        "Exclusive jacuzzi in shared garden",
+                        "Jacuzzi hours 8:00 AM – 10:00 PM",
+                        "Elevated view"
+                  ]
+            }
+      },
+      {
+            "id": 15,
+            "name": "Studio Deluxe Vista #16",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 45000,
+            "usd": 100,
+            "tags": [
+                  "studio",
+                  "vista",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Vista al Volcán Arenal desde la habitación · Sin jacuzzi · Cama King · Cocina equipada.",
+                  "en": "2nd floor · Arenal Volcano view from the room · No jacuzzi · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Vista al Volcán Arenal"
+                  ],
+                  "en": [
+                        "Arenal Volcano view"
+                  ]
+            }
+      },
+      {
+            "id": 16,
+            "name": "Studio Deluxe Vista #17",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 45000,
+            "usd": 100,
+            "tags": [
+                  "studio",
+                  "vista",
+                  "sin-jacuzzi"
+            ],
+            "floor": {
+                  "es": "2° piso",
+                  "en": "2nd floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "2° piso · Vista al Volcán Arenal desde la habitación · Sin jacuzzi · Cama King · Cocina equipada.",
+                  "en": "2nd floor · Arenal Volcano view from the room · No jacuzzi · King bed · Equipped kitchen."
+            },
+            "extra": {
+                  "es": [
+                        "Vista al Volcán Arenal"
+                  ],
+                  "en": [
+                        "Arenal Volcano view"
+                  ]
+            }
+      },
+      {
+            "id": 17,
+            "name": "Villa Pura Vida",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 150000,
+            "usd": 334,
+            "tags": [
+                  "villa",
+                  "jacuzzi",
+                  "piscina"
+            ],
+            "floor": {
+                  "es": "Villa de 1 nivel",
+                  "en": "Single-level villa"
+            },
+            "capacity": {
+                  "es": "Hasta 5 personas",
+                  "en": "Up to 5 guests"
+            },
+            "summary": {
+                  "es": "Villa de 1 nivel · Piscina privada independiente y jacuzzi privado · 2 habitaciones King + sofá-cama King.",
+                  "en": "Single-level villa · Private pool & private jacuzzi · 2 King bedrooms + King sofa bed."
+            },
+            "extra": {
+                  "es": [
+                        "Piscina privada independiente",
+                        "Jacuzzi privado",
+                        "2 habitaciones King",
+                        "Sofá-cama King"
+                  ],
+                  "en": [
+                        "Independent private pool",
+                        "Private jacuzzi",
+                        "2 King bedrooms",
+                        "King sofa bed"
+                  ]
+            }
+      },
+      {
+            "id": 18,
+            "name": "Rainforest Wellness Villa #1",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 135000,
+            "usd": 301,
+            "tags": [
+                  "villa",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Villa independiente",
+                  "en": "Private villa"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Villa independiente en entorno tropical · Jacuzzi privado, terraza y hamaca · Cama King.",
+                  "en": "Independent tropical villa · Private jacuzzi, terrace & hammock · King bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado",
+                        "Terraza privada",
+                        "Hamaca",
+                        "Entorno tropical"
+                  ],
+                  "en": [
+                        "Private jacuzzi",
+                        "Private terrace",
+                        "Hammock",
+                        "Tropical setting"
+                  ]
+            }
+      },
+      {
+            "id": 19,
+            "name": "Rainforest Wellness Villa #2",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 135000,
+            "usd": 301,
+            "tags": [
+                  "villa",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Villa independiente",
+                  "en": "Private villa"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Villa independiente en entorno tropical · Jacuzzi privado, terraza y hamaca · Cama King.",
+                  "en": "Independent tropical villa · Private jacuzzi, terrace & hammock · King bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado",
+                        "Terraza privada",
+                        "Hamaca",
+                        "Entorno tropical"
+                  ],
+                  "en": [
+                        "Private jacuzzi",
+                        "Private terrace",
+                        "Hammock",
+                        "Tropical setting"
+                  ]
+            }
+      },
+      {
+            "id": 20,
+            "name": "Rainforest Wellness Villa #3",
+            "collection": "arenal-rooms",
+            "collectionLabel": "Arenal Rooms",
+            "crc": 135000,
+            "usd": 301,
+            "tags": [
+                  "villa",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Villa independiente",
+                  "en": "Private villa"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Villa independiente en entorno tropical · Jacuzzi privado, terraza y hamaca · Cama King.",
+                  "en": "Independent tropical villa · Private jacuzzi, terrace & hammock · King bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado",
+                        "Terraza privada",
+                        "Hamaca",
+                        "Entorno tropical"
+                  ],
+                  "en": [
+                        "Private jacuzzi",
+                        "Private terrace",
+                        "Hammock",
+                        "Tropical setting"
+                  ]
+            }
+      },
+      {
+            "id": 21,
+            "name": "Green Buddha #1",
+            "collection": "green-buddha",
+            "collectionLabel": "The Green Buddha",
+            "crc": 55000,
+            "usd": 122,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi completamente privado sin límite de horario · Sofá, mesa y sillas exteriores · Cama King.",
+                  "en": "Ground floor · 24h fully private jacuzzi · Outdoor lounge & dining area · King bed."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado 24h (sin horario)",
+                        "Sala y comedor exterior"
+                  ],
+                  "en": [
+                        "24h private jacuzzi (no curfew)",
+                        "Outdoor sofa & dining area"
+                  ]
+            }
+      },
+      {
+            "id": 22,
+            "name": "Green Buddha #3",
+            "collection": "green-buddha",
+            "collectionLabel": "The Green Buddha",
+            "crc": 55000,
+            "usd": 122,
+            "tags": [
+                  "studio",
+                  "jacuzzi"
+            ],
+            "floor": {
+                  "es": "Planta baja",
+                  "en": "Ground floor"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Planta baja · Jacuzzi completamente privado sin límite de horario · Ducha exterior con agua caliente y sofá interior.",
+                  "en": "Ground floor · 24h fully private jacuzzi · Outdoor hot shower & indoor sofa."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado 24h (sin horario)",
+                        "Ducha exterior con agua caliente",
+                        "Sofá interior"
+                  ],
+                  "en": [
+                        "24h private jacuzzi (no curfew)",
+                        "Outdoor hot shower",
+                        "Indoor sofa"
+                  ]
+            }
+      },
+      {
+            "id": 23,
+            "name": "Firebush Villa",
+            "collection": "firebush",
+            "collectionLabel": "Firebush Villa & Studio",
+            "crc": 59000,
+            "usd": 131,
+            "tags": [
+                  "villa",
+                  "jacuzzi",
+                  "vista"
+            ],
+            "floor": {
+                  "es": "Planta baja + terraza 2° piso",
+                  "en": "Ground floor + 2nd floor terrace"
+            },
+            "capacity": {
+                  "es": "Hasta 4 personas",
+                  "en": "Up to 4 guests"
+            },
+            "summary": {
+                  "es": "Terraza privada en 2° piso con vista al Volcán Arenal · Jacuzzi privado 24h · Cama King + sofá-cama amplio. Parqueo interno para autos pequeños (autos grandes junto a la carretera).",
+                  "en": "Private 2nd-floor terrace with Arenal Volcano view · 24h private jacuzzi · King bed + large sofa bed. Indoor parking for small cars (larger vehicles park along the road)."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado 24h (sin horario)",
+                        "Terraza con vista al Volcán Arenal",
+                        "Sofá-cama amplio",
+                        "Parqueo interno autos pequeños"
+                  ],
+                  "en": [
+                        "24h private jacuzzi (no curfew)",
+                        "Terrace with Arenal Volcano view",
+                        "Large sofa bed",
+                        "Indoor parking for small cars"
+                  ]
+            }
+      },
+      {
+            "id": 24,
+            "name": "Firebush Studio",
+            "collection": "firebush",
+            "collectionLabel": "Firebush Villa & Studio",
+            "crc": 55000,
+            "usd": 122,
+            "tags": [
+                  "studio",
+                  "jacuzzi",
+                  "vista"
+            ],
+            "floor": {
+                  "es": "Planta baja + terraza 2° piso",
+                  "en": "Ground floor + 2nd floor terrace"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Terraza privada en 2° piso con vista al Volcán Arenal · Jacuzzi privado 24h · Cama King. Parqueo interno solo para motos (automóviles junto a la carretera).",
+                  "en": "Private 2nd-floor terrace with Arenal Volcano view · 24h private jacuzzi · King bed. Indoor parking for motorcycles only (cars park along the road)."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi privado 24h (sin horario)",
+                        "Terraza con vista al Volcán Arenal",
+                        "Parqueo interno solo motos"
+                  ],
+                  "en": [
+                        "24h private jacuzzi (no curfew)",
+                        "Terrace with Arenal Volcano view",
+                        "Indoor moto parking only"
+                  ]
+            }
+      },
+      {
+            "id": 25,
+            "name": "Romantic & Wellness Villa",
+            "collection": "romantic-wellness",
+            "collectionLabel": "Romantic & Wellness Villa",
+            "crc": 135000,
+            "usd": 301,
+            "tags": [
+                  "villa",
+                  "jacuzzi",
+                  "vista"
+            ],
+            "floor": {
+                  "es": "Villa panorámica",
+                  "en": "Panoramic villa"
+            },
+            "capacity": {
+                  "es": "Hasta 2 personas",
+                  "en": "Up to 2 guests"
+            },
+            "summary": {
+                  "es": "Jacuzzi tipo mini piscina sin horario en jardín tropical · Baño semi-exterior · 2 terrazas con vista al Volcán Arenal y Cerro Chato · Lavadora y secadora · Smart TV 55\" · Fibra óptica 300 Mbps.",
+                  "en": "24h plunge-pool style jacuzzi in tropical garden · Semi-outdoor hot bath · 2 terraces facing Arenal Volcano & Cerro Chato · Washer & dryer · 55\" Smart TV · 300 Mbps fiber."
+            },
+            "extra": {
+                  "es": [
+                        "Jacuzzi tipo mini piscina 24h",
+                        "Vista Volcán Arenal y Cerro Chato",
+                        "Baño semi-exterior",
+                        "Lavadora y secadora",
+                        "Smart TV 55\""
+                  ],
+                  "en": [
+                        "24h plunge-pool jacuzzi",
+                        "Arenal Volcano & Cerro Chato view",
+                        "Semi-outdoor bath",
+                        "Washer & dryer",
+                        "55\" Smart TV"
+                  ]
+            }
+      }
+];
+
+    /* ==========================================================================
+       4. ESTADO GLOBAL
+       ========================================================================== */
+    const state = {
+      theme: 'dark',
+      lang: 'es',
+      currency: 'CRC',
+      collection: 'all',
+      filter: 'all',
+      priceRange: 'all',
+      sort: 'featured',
+      viewMode: 'parallax',
+      favorites: new Set(),
+      activeModalRoom: null,
+      activeModalPhotos: [],
+      activePhotoIndex: 0,
+      modalFitContain: false,
+      activePinnedStep: 0,
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || key;
+    }
+
+    function formatPrice(crc, usd) {
+      if (state.currency === 'CRC') {
+        return '₡' + crc.toLocaleString('es-CR').replace(/,/g, '.');
+      }
+      return 'US$' + usd.toLocaleString('en-US');
+    }
+
+    /* ==========================================================================
+       5. GESTOR DE TEMA OSCURO / CLARO (CON PERSISTENCIA EN LOCALSTORAGE)
+       ========================================================================== */
+    function applyTheme(nextTheme) {
+      state.theme = nextTheme;
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      try { localStorage.setItem('arenal_theme', nextTheme); } catch (e) {}
+
+      const iconSun = document.getElementById('icon-sun');
+      const iconMoon = document.getElementById('icon-moon');
+      if (nextTheme === 'dark') {
+        iconSun.classList.remove('hidden');
+        iconMoon.classList.add('hidden');
+      } else {
+        iconSun.classList.add('hidden');
+        iconMoon.classList.remove('hidden');
+      }
+      syncLangCurrencyButtons();
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    /* ==========================================================================
+       6. IDIOMA (ES / EN) Y ENLACES DINÁMICOS DE WHATSAPP POR DEPARTAMENTO
+       ========================================================================== */
+    function updateWhatsAppLinks() {
+      const isEs = state.lang === 'es';
+      const generalMsg   = isEs ? 'Hola Villas Boutique, me gustaría consultar disponibilidad en La Fortuna.' : 'Hello Villas Boutique, I would like to check availability in La Fortuna.';
+      const spaMsg       = isEs ? 'Hola Lava & Water Spa, me gustaría reservar un masaje en Villas Boutique.' : 'Hello Lava & Water Spa, I would like to book a massage at Villas Boutique.';
+      const laundryMsg   = isEs ? 'Hola, me gustaría solicitar el servicio de lavandería (pago en efectivo) en Villas Boutique.' : 'Hello, I would like to request the laundry service (cash only) at Villas Boutique.';
+      const breakfastMsg = isEs ? 'Hola, quisiera consultar por el servicio de desayuno en Villas Boutique.' : 'Hello, I would like to inquire about breakfast service at Villas Boutique.';
+      const toursMsg     = isEs ? 'Hola, me gustaría información sobre tours y experiencias en La Fortuna.' : 'Hello, I would like information about tours and experiences in La Fortuna.';
+      const lockersMsg   = isEs ? 'Hola Villas Boutique, quisiera consultar por el servicio de lockers/guardaequipaje.' : 'Hello Villas Boutique, I would like to inquire about luggage storage/lockers.';
+
+      document.getElementById('header-wa-btn').href      = `https://wa.me/${PHONE_RESERVATIONS}?text=${encodeURIComponent(generalMsg)}`;
+      document.getElementById('hero-wa-btn').href        = `https://wa.me/${PHONE_RESERVATIONS}?text=${encodeURIComponent(generalMsg)}`;
+      document.getElementById('floating-wa-btn').href    = `https://wa.me/${PHONE_RESERVATIONS}?text=${encodeURIComponent(generalMsg)}`;
+      document.getElementById('srv-lockers-wa').href     = `https://wa.me/${PHONE_RESERVATIONS}?text=${encodeURIComponent(lockersMsg)}`;
+
+      document.getElementById('spa-section-wa-btn').href = `https://wa.me/${PHONE_SPA_LAUNDRY}?text=${encodeURIComponent(spaMsg)}`;
+      document.getElementById('srv-spa-wa').href         = `https://wa.me/${PHONE_SPA_LAUNDRY}?text=${encodeURIComponent(spaMsg)}`;
+      document.getElementById('srv-laundry-wa').href     = `https://wa.me/${PHONE_SPA_LAUNDRY}?text=${encodeURIComponent(laundryMsg)}`;
+
+      document.getElementById('srv-breakfast-wa').href   = `https://wa.me/${PHONE_TOURS_BREAKFAST}?text=${encodeURIComponent(breakfastMsg)}`;
+      document.getElementById('srv-tours-wa').href       = `https://wa.me/${PHONE_TOURS_BREAKFAST}?text=${encodeURIComponent(toursMsg)}`;
+    }
+
+    function syncLangCurrencyButtons() {
+      const langPill = document.getElementById('lang-pill');
+      const btnEs = document.getElementById('btn-lang-es');
+      const btnEn = document.getElementById('btn-lang-en');
+      const activeText = state.theme === 'dark' ? '#0B1A16' : '#F7F3EC';
+      const idleText   = state.theme === 'dark' ? 'rgba(244,239,230,0.75)' : '#4A5C55';
+
+      langPill.style.transform = state.lang === 'es' ? 'translateX(0%)' : 'translateX(100%)';
+      btnEs.style.color = state.lang === 'es' ? activeText : idleText;
+      btnEn.style.color = state.lang === 'en' ? activeText : idleText;
+
+      const curPill = document.getElementById('currency-pill');
+      const btnCrc = document.getElementById('btn-crc');
+      const btnUsd = document.getElementById('btn-usd');
+      const curActiveText = state.theme === 'dark' ? '#0B1A16' : '#FFFFFF';
+
+      curPill.style.transform = state.currency === 'CRC' ? 'translateX(0%)' : 'translateX(100%)';
+      btnCrc.style.color = state.currency === 'CRC' ? curActiveText : idleText;
+      btnUsd.style.color = state.currency === 'USD' ? curActiveText : idleText;
+    }
+
+    function updatePriceRangeLabels() {
+      const isEs = state.lang === 'es';
+      if (state.currency === 'CRC') {
+        document.getElementById('price-chip-low').textContent  = isEs ? 'Hasta ₡55.000' : 'Up to ₡55.000';
+        document.getElementById('price-chip-mid').textContent  = '₡55.000 – ₡100.000';
+        document.getElementById('price-chip-high').textContent = '+₡100.000';
+      } else {
+        document.getElementById('price-chip-low').textContent  = isEs ? 'Hasta US$122' : 'Up to US$122';
+        document.getElementById('price-chip-mid').textContent  = 'US$122 – US$225';
+        document.getElementById('price-chip-high').textContent = '+US$225';
+      }
+    }
+
+    function applyLanguage(nextLang) {
+      state.lang = nextLang;
+      document.documentElement.lang = nextLang;
+      syncLangCurrencyButtons();
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[nextLang][key]) el.textContent = I18N[nextLang][key];
+      });
+
+      updatePriceRangeLabels();
+      updateWhatsAppLinks();
+      activatePinnedStep(state.activePinnedStep);
+      renderRooms();
+      if (state.activeModalRoom) openRoomModal(state.activeModalRoom, false);
+    }
+
+    document.getElementById('btn-lang-es').addEventListener('click', () => applyLanguage('es'));
+    document.getElementById('btn-lang-en').addEventListener('click', () => applyLanguage('en'));
+
+    /* ==========================================================================
+       7. FILTRADO, ORDENAMIENTO POR PRECIO Y RENDERIZADO DE TARJETAS
+       ========================================================================== */
+    const roomsContainer = document.getElementById('rooms-container');
+    const visibleCountEl = document.getElementById('visible-count');
+    const horizontalControls = document.getElementById('horizontal-controls');
+    const horizontalProgressWrap = document.getElementById('horizontal-progress-wrap');
+    const horizontalProgressBar = document.getElementById('horizontal-progress-bar');
+    const horizontalProgressLabel = document.getElementById('horizontal-progress-label');
+
+    function getFilteredAndSortedRooms() {
+      let list = ROOMS_DATA.filter((room) => {
+        if (state.collection !== 'all' && room.collection !== state.collection) return false;
+        if (state.filter === 'favorites' && !state.favorites.has(room.id)) return false;
+        if (state.filter !== 'all' && state.filter !== 'favorites' && !room.tags.includes(state.filter)) return false;
+        if (state.priceRange === 'low' && room.crc > 55000) return false;
+        if (state.priceRange === 'mid' && (room.crc <= 55000 || room.crc > 100000)) return false;
+        if (state.priceRange === 'high' && room.crc <= 100000) return false;
+        return true;
+      });
+
+      if (state.sort === 'asc')  list = [...list].sort((a, b) => a.crc - b.crc);
+      if (state.sort === 'desc') list = [...list].sort((a, b) => b.crc - a.crc);
+      return list;
+    }
+
+    function updateFilterCounts() {
+      const baseList = ROOMS_DATA.filter(r => state.collection === 'all' || r.collection === state.collection);
+      ['all', 'studio', 'villa', 'jacuzzi', 'sin-jacuzzi', 'piscina', 'vista'].forEach((key) => {
+        const span = document.querySelector(`[data-count="${key}"]`);
+        if (!span) return;
+        const count = key === 'all' ? baseList.length : baseList.filter(r => r.tags.includes(key)).length;
+        span.textContent = `(${count})`;
+      });
+    }
+
+    function renderRooms() {
+      const filtered = getFilteredAndSortedRooms();
+      visibleCountEl.textContent = filtered.length;
+      updateFilterCounts();
+
+      if (state.viewMode === 'parallax') {
+        roomsContainer.className = 'drag-rail flex gap-6 overflow-x-auto no-scrollbar pb-6 pt-2 scroll-smooth';
+        horizontalControls.classList.remove('hidden');
+        horizontalProgressWrap.classList.remove('hidden');
+      } else {
+        roomsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-6 pt-2';
+        horizontalControls.classList.add('hidden');
+        horizontalProgressWrap.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        roomsContainer.innerHTML = `
+          <div class="w-full col-span-full py-16 text-center rounded-3xl border t-border t-bg-card">
+            <p class="font-serif text-2xl t-text-primary">${t('card.emptyTitle')}</p>
+            <button type="button" onclick="resetFilters()" class="mt-5 px-5 py-2.5 rounded-full btn-amber text-xs font-semibold">${t('card.emptyBtn')}</button>
+          </div>
+        `;
+        return;
+      }
+
+      roomsContainer.innerHTML = filtered.map((room) => {
+        const isFav = state.favorites.has(room.id);
+        const imgUrl = MEDIA_CONFIG.rooms[room.id] || FALLBACK_IMAGE;
+        const cardWidthClass = state.viewMode === 'parallax' ? 'shrink-0 w-[85vw] sm:w-[370px] lg:w-[395px]' : 'w-full';
+        const waText = state.lang === 'es'
+          ? `Hola Villas Boutique, me interesa consultar disponibilidad para ${room.name}.`
+          : `Hello Villas Boutique, I would like to check availability for ${room.name}.`;
+
+        return `
+          <article class="room-card ${cardWidthClass} rounded-3xl overflow-hidden flex flex-col justify-between group" data-room-id="${room.id}">
+            <div>
+              <div class="relative h-60 overflow-hidden img-fallback-bg">
+                <img
+                  src="${imgUrl}"
+                  alt="${room.name}"
+                  loading="lazy"
+                  class="parallax-img card-img-zoom w-[122%] max-w-none h-full object-cover -ml-[11%]"
+                  onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0B1A16]/90 via-transparent to-[#0B1A16]/35"></div>
+
+                <button type="button" data-open-modal="${room.id}" aria-label="${room.name}" class="absolute inset-0 z-10 cursor-pointer" title="${t('card.details')}"></button>
+                <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-3 py-1 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-lino-100/15 text-[10px] uppercase tracking-widest text-lino-100 font-medium">
+                      ${room.collectionLabel}
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-ambar-400/35 text-[10px] text-ambar-400 font-semibold">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+                      ${(MEDIA_CONFIG.galleries[room.id] || []).length}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    data-fav-id="${room.id}"
+                    aria-label="Favorite"
+                    class="fav-btn pointer-events-auto w-9 h-9 rounded-full bg-[#0B1A16]/75 backdrop-blur-md border border-lino-100/15 flex items-center justify-center transition-colors hover:border-ambar-400 ${isFav ? 'text-ambar-400' : 'text-lino-100/85'}"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="absolute bottom-3.5 left-4 right-4 z-20 flex items-end justify-between pointer-events-none">
+                  <span class="text-xs text-lino-100/95 bg-[#0B1A16]/75 backdrop-blur-sm px-2.5 py-1 rounded-full border border-lino-100/15">${room.capacity[state.lang]}</span>
+                  <div class="text-right">
+                    <span class="block font-serif text-xl sm:text-2xl text-ambar-400 font-semibold leading-none price-display" data-crc="${room.crc}" data-usd="${room.usd}">
+                      ${formatPrice(room.crc, room.usd)}
+                    </span>
+                    <span class="text-[10px] text-lino-100/75">${t('card.perNight')}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 text-[11px] t-text-sage uppercase tracking-wider mb-1.5 font-medium">
+                  <span>${room.floor[state.lang]}</span>
+                  <span>#${String(room.id).padStart(2, '0')}</span>
+                </div>
+                <h3 class="font-serif text-xl sm:text-2xl t-text-primary group-hover:t-text-accent transition-colors">${room.name}</h3>
+                <p class="mt-2.5 text-xs sm:text-sm t-text-secondary leading-relaxed line-clamp-3">
+                  ${room.summary[state.lang]}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-5 sm:px-6 pb-5 pt-3 flex items-center justify-between gap-3 border-t t-border">
+              <button type="button" data-open-modal="${room.id}" class="text-xs font-semibold uppercase tracking-widest t-text-primary hover:t-text-accent transition-colors inline-flex items-center gap-1.5">
+                <span>${t('card.details')}</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+              <a
+                href="https://wa.me/${PHONE_RESERVATIONS}?text=${encodeURIComponent(waText)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-amber px-4 py-2 rounded-full text-xs font-semibold"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (state.viewMode === 'parallax') {
+        roomsContainer.scrollLeft = 0;
+        requestAnimationFrame(updateHorizontalParallax);
+      }
+    }
+
+    function resetFilters() {
+      state.collection = 'all';
+      state.filter = 'all';
+      state.priceRange = 'all';
+      state.sort = 'featured';
+      document.getElementById('price-sort-select').value = 'featured';
+      syncFilterUI();
+      renderRooms();
+    }
+
+    /* ==========================================================================
+       8. PARALLAX HORIZONTAL INTERNO + DRAG-TO-SCROLL
+       ========================================================================== */
+    function updateHorizontalParallax() {
+      if (state.viewMode !== 'parallax') return;
+      const scrollLeft = roomsContainer.scrollLeft;
+      const maxScroll = Math.max(1, roomsContainer.scrollWidth - roomsContainer.clientWidth);
+      const progress = Math.min(100, Math.max(0, (scrollLeft / maxScroll) * 100));
+
+      horizontalProgressBar.style.width = `${Math.max(8, progress)}%`;
+      horizontalProgressLabel.textContent = `${Math.round(progress)}%`;
+
+      const containerRect = roomsContainer.getBoundingClientRect();
+      const containerCenter = containerRect.left + containerRect.width / 2;
+
+      roomsContainer.querySelectorAll('.room-card').forEach((card) => {
+        const img = card.querySelector('.parallax-img');
+        if (!img) return;
+        const rect = card.getBoundingClientRect();
+        const cardCenter = rect.left + rect.width / 2;
+        const offsetRatio = Math.max(-1, Math.min(1, (cardCenter - containerCenter) / (containerRect.width * 0.75)));
+        img.style.transform = `translate3d(${offsetRatio * -26}px, 0, 0)`;
+      });
+    }
+
+    roomsContainer.addEventListener('scroll', () => requestAnimationFrame(updateHorizontalParallax), { passive: true });
+    document.getElementById('rail-prev').addEventListener('click', () => roomsContainer.scrollBy({ left: -420, behavior: 'smooth' }));
+    document.getElementById('rail-next').addEventListener('click', () => roomsContainer.scrollBy({ left: 420, behavior: 'smooth' }));
+
+    let isDragging = false, dragStartX = 0, dragScrollLeft = 0;
+    roomsContainer.addEventListener('mousedown', (e) => {
+      if (state.viewMode !== 'parallax' || e.target.closest('button, a')) return;
+      isDragging = true;
+      roomsContainer.classList.add('is-dragging');
+      roomsContainer.classList.remove('scroll-smooth');
+      dragStartX = e.pageX - roomsContainer.offsetLeft;
+      dragScrollLeft = roomsContainer.scrollLeft;
+    });
+    window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      roomsContainer.classList.remove('is-dragging');
+      roomsContainer.classList.add('scroll-smooth');
+    });
+    roomsContainer.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      roomsContainer.scrollLeft = dragScrollLeft - (e.pageX - roomsContainer.offsetLeft - dragStartX) * 1.35;
+    });
+
+    /* ==========================================================================
+       9. CONTROLES DE MONEDA, FILTROS, SPA VIDEO Y MODAL
+       ========================================================================== */
+    function setCurrency(nextCurrency) {
+      if (state.currency === nextCurrency) return;
+      state.currency = nextCurrency;
+      syncLangCurrencyButtons();
+      updatePriceRangeLabels();
+
+      document.querySelectorAll('.price-display').forEach((el) => {
+        el.textContent = formatPrice(Number(el.dataset.crc), Number(el.dataset.usd));
+        el.classList.remove('price-updated');
+        void el.offsetWidth;
+        el.classList.add('price-updated');
+      });
+
+      if (state.activeModalRoom) {
+        document.getElementById('modal-price').textContent = formatPrice(state.activeModalRoom.crc, state.activeModalRoom.usd);
+      }
+    }
+
+    document.getElementById('btn-crc').addEventListener('click', () => setCurrency('CRC'));
+    document.getElementById('btn-usd').addEventListener('click', () => setCurrency('USD'));
+
+    // Toggle Vista Parallax vs Cuadrícula
+    const viewParallaxBtn = document.getElementById('view-parallax-btn');
+    const viewGridBtn = document.getElementById('view-grid-btn');
+    viewParallaxBtn.addEventListener('click', () => {
+      state.viewMode = 'parallax';
+      viewParallaxBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-ambar-500 text-white transition-all flex items-center gap-2';
+      viewGridBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold t-text-secondary hover:t-text-primary transition-all flex items-center gap-2';
+      renderRooms();
+    });
+    viewGridBtn.addEventListener('click', () => {
+      state.viewMode = 'grid';
+      viewGridBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-ambar-500 text-white transition-all flex items-center gap-2';
+      viewParallaxBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold t-text-secondary hover:t-text-primary transition-all flex items-center gap-2';
+      renderRooms();
+    });
+
+    function syncFilterUI() {
+      document.querySelectorAll('.collection-tab').forEach((btn) => {
+        const active = btn.dataset.collection === state.collection;
+        btn.className = `collection-tab ${active ? 'chip-active' : 'chip-idle'} px-4 py-2 rounded-full text-xs font-semibold transition-all`;
+      });
+      document.querySelectorAll('.filter-chip').forEach((btn) => {
+        const active = btn.dataset.filter === state.filter;
+        btn.className = `filter-chip ${active ? 'chip-active' : 'chip-idle'} px-3.5 py-1.5 rounded-full text-xs font-medium transition-all`;
+      });
+      document.querySelectorAll('.price-chip').forEach((btn) => {
+        const active = btn.dataset.priceRange === state.priceRange;
+        btn.className = `price-chip ${active ? 'chip-active' : 'chip-idle'} px-3 py-1 rounded-full text-xs font-medium transition-all`;
+      });
+    }
+
+    document.getElementById('collection-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.collection-tab');
+      if (!btn) return;
+      state.collection = btn.dataset.collection;
+      if (state.filter === 'favorites') state.filter = 'all';
+      syncFilterUI();
+      renderRooms();
+    });
+
+    document.getElementById('amenity-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-chip');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      syncFilterUI();
+      renderRooms();
+    });
+
+    document.getElementById('price-range-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.price-chip');
+      if (!btn) return;
+      state.priceRange = btn.dataset.priceRange;
+      syncFilterUI();
+      renderRooms();
+    });
+
+    document.getElementById('price-sort-select').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      renderRooms();
+    });
+
+    // Favoritos
+    const favCountBadge = document.getElementById('favorites-count');
+    function updateFavoritesBadge() {
+      favCountBadge.textContent = state.favorites.size;
+      favCountBadge.style.transform = state.favorites.size > 0 ? 'scale(1)' : 'scale(0)';
+    }
+
+    document.getElementById('btn-favorites-filter').addEventListener('click', () => {
+      if (state.favorites.size === 0) {
+        document.getElementById('alojamientos').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      state.collection = 'all';
+      state.filter = state.filter === 'favorites' ? 'all' : 'favorites';
+      syncFilterUI();
+      renderRooms();
+      document.getElementById('alojamientos').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    roomsContainer.addEventListener('click', (e) => {
+      const favBtn = e.target.closest('.fav-btn');
+      if (favBtn) {
+        const id = Number(favBtn.dataset.favId);
+        if (state.favorites.has(id)) {
+          state.favorites.delete(id);
+          favBtn.classList.remove('text-ambar-400');
+          favBtn.classList.add('text-lino-100/85');
+          favBtn.querySelector('svg').setAttribute('fill', 'none');
+        } else {
+          state.favorites.add(id);
+          favBtn.classList.add('text-ambar-400');
+          favBtn.classList.remove('text-lino-100/85');
+          favBtn.querySelector('svg').setAttribute('fill', 'currentColor');
+          favBtn.classList.remove('heart-pop');
+          void favBtn.offsetWidth;
+          favBtn.classList.add('heart-pop');
+        }
+        updateFavoritesBadge();
+        return;
+      }
+
+      const modalBtn = e.target.closest('[data-open-modal]');
+      if (modalBtn) {
+        const room = ROOMS_DATA.find(r => r.id === Number(modalBtn.dataset.openModal));
+        if (room) openRoomModal(room, true);
+      }
+    });
+
+    // Controles del Video de Spa
+    const spaBgVideo = document.getElementById('spa-bg-video');
+    const spaCardVideo = document.getElementById('spa-card-video');
+    document.getElementById('spa-play-btn').addEventListener('click', () => {
+      if (spaCardVideo.paused) {
+        spaCardVideo.play().catch(() => {});
+        spaBgVideo.play().catch(() => {});
+        document.getElementById('spa-play-icon').innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+      } else {
+        spaCardVideo.pause();
+        spaBgVideo.pause();
+        document.getElementById('spa-play-icon').innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+      }
+    });
+
+    document.getElementById('spa-mute-btn').addEventListener('click', () => {
+      spaCardVideo.muted = !spaCardVideo.muted;
+      document.getElementById('spa-mute-icon').innerHTML = spaCardVideo.muted
+        ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+        : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+    });
+
+    // Modal de detalle + Carrusel completo de fotos (flechas, miniaturas, teclado y swipe)
+    const roomModal = document.getElementById('room-modal');
+    const modalPanel = document.getElementById('modal-panel');
+    const modalGalleryStage = document.getElementById('modal-gallery-stage');
+    const modalImgEl = document.getElementById('modal-img');
+    const modalCounterEl = document.getElementById('modal-photo-counter');
+    const modalThumbsEl = document.getElementById('modal-thumbs');
+    const modalPrevBtn = document.getElementById('modal-prev-photo');
+    const modalNextBtn = document.getElementById('modal-next-photo');
+    const modalFitToggle = document.getElementById('modal-fit-toggle');
+    const modalFitLabel = document.getElementById('modal-fit-label');
+    const waCheckin = document.getElementById('wa-checkin');
+    const waCheckout = document.getElementById('wa-checkout');
+
+    function updateModalWhatsAppLink() {
+      if (!state.activeModalRoom) return;
+      const room = state.activeModalRoom;
+      const isEs = state.lang === 'es';
+      const ci = waCheckin.value ? (isEs ? ` del ${waCheckin.value}` : ` from ${waCheckin.value}`) : '';
+      const co = waCheckout.value ? (isEs ? ` al ${waCheckout.value}` : ` to ${waCheckout.value}`) : '';
+      const text = isEs
+        ? `Hola Villas Boutique, me gustaría reservar ${room.name} (${room.collectionLabel})${ci}${co}.`
+        : `Hello Villas Boutique, I would like to book ${room.name} (${room.collectionLabel})${ci}${co}.`;
+      document.getElementById('modal-whatsapp-btn').href = `https://wa.me/${PHONE_RESERVATIONS}?text=${encodeURIComponent(text)}`;
+    }
+
+    function applyModalImageFit() {
+      modalImgEl.classList.toggle('object-contain', state.modalFitContain);
+      modalImgEl.classList.toggle('object-cover', !state.modalFitContain);
+      modalFitLabel.textContent = state.modalFitContain ? t('modal.fitFill') : t('modal.fitFull');
+    }
+
+    function renderModalPhoto(index, immediate = false) {
+      const photos = state.activeModalPhotos;
+      if (!photos.length) return;
+      const total = photos.length;
+      state.activePhotoIndex = ((index % total) + total) % total;
+
+      const nextSrc = photos[state.activePhotoIndex];
+      modalCounterEl.textContent = `${state.activePhotoIndex + 1} / ${total}`;
+
+      if (immediate) {
+        modalImgEl.style.opacity = '1';
+        modalImgEl.src = nextSrc;
+      } else {
+        modalImgEl.style.opacity = '0.25';
+        setTimeout(() => {
+          modalImgEl.src = nextSrc;
+          modalImgEl.style.opacity = '1';
+        }, 120);
+      }
+
+      // Precargar foto siguiente y anterior para que el cambio sea instantáneo
+      const preloadNext = new Image();
+      preloadNext.src = photos[(state.activePhotoIndex + 1) % total];
+      const preloadPrev = new Image();
+      preloadPrev.src = photos[(state.activePhotoIndex - 1 + total) % total];
+
+      // Actualizar miniatura activa y centrarla en la barra
+      modalThumbsEl.querySelectorAll('.modal-thumb').forEach((btn, idx) => {
+        const active = idx === state.activePhotoIndex;
+        btn.classList.toggle('is-active', active);
+        if (active) {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+
+    function renderModalThumbnails(room) {
+      const photos = state.activeModalPhotos;
+      const hasMultiple = photos.length > 1;
+      modalPrevBtn.classList.toggle('hidden', !hasMultiple);
+      modalNextBtn.classList.toggle('hidden', !hasMultiple);
+
+      modalThumbsEl.innerHTML = photos.map((url, idx) => `
+        <button
+          type="button"
+          data-thumb-idx="${idx}"
+          aria-label="${room.name} - ${idx + 1}"
+          class="modal-thumb shrink-0 w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden border-2 border-transparent opacity-60 hover:opacity-100 bg-[#0B1A16] ${idx === state.activePhotoIndex ? 'is-active' : ''}"
+        >
+          <img src="${url}" alt="${room.name} ${idx + 1}" loading="lazy" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=FALLBACK_IMAGE;" />
+        </button>
+      `).join('');
+    }
+
+    function openRoomModal(room, animateOpen = true) {
+      const isSameRoom = state.activeModalRoom && state.activeModalRoom.id === room.id && !animateOpen;
+      state.activeModalRoom = room;
+      const gallery = MEDIA_CONFIG.galleries[room.id] || [MEDIA_CONFIG.rooms[room.id] || FALLBACK_IMAGE];
+      state.activeModalPhotos = gallery;
+
+      if (!isSameRoom) {
+        state.activePhotoIndex = 0;
+        state.modalFitContain = false;
+      }
+
+      modalImgEl.alt = room.name;
+      applyModalImageFit();
+      renderModalThumbnails(room);
+      renderModalPhoto(state.activePhotoIndex, true);
+
+      document.getElementById('modal-collection').textContent = room.collectionLabel;
+      document.getElementById('modal-title').textContent = room.name;
+      document.getElementById('modal-price').textContent = formatPrice(room.crc, room.usd);
+      document.getElementById('modal-summary').textContent = room.summary[state.lang];
+      document.getElementById('modal-capacity').textContent = room.capacity[state.lang];
+      document.getElementById('modal-floor').textContent = room.floor[state.lang];
+
+      const allAmenities = [...room.extra[state.lang], ...BASE_AMENITIES[state.lang]];
+      document.getElementById('modal-amenities').innerHTML = allAmenities
+        .map(item => `<span class="px-3 py-1.5 rounded-full t-bg-pill border t-border">${item}</span>`)
+        .join('');
+
+      updateModalWhatsAppLink();
+
+      if (animateOpen) {
+        roomModal.classList.remove('hidden');
+        roomModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        modalPanel.scrollTop = 0;
+        requestAnimationFrame(() => {
+          roomModal.classList.remove('opacity-0');
+          modalPanel.classList.remove('scale-95');
+        });
+      }
+    }
+
+    function closeRoomModal() {
+      roomModal.classList.add('opacity-0');
+      modalPanel.classList.add('scale-95');
+      setTimeout(() => {
+        roomModal.classList.add('hidden');
+        roomModal.classList.remove('flex');
+        document.body.style.overflow = '';
+        state.activeModalRoom = null;
+      }, 280);
+    }
+
+    modalPrevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderModalPhoto(state.activePhotoIndex - 1);
+    });
+    modalNextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderModalPhoto(state.activePhotoIndex + 1);
+    });
+    modalThumbsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-thumb-idx]');
+      if (!btn) return;
+      renderModalPhoto(Number(btn.dataset.thumbIdx));
+    });
+    modalFitToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.modalFitContain = !state.modalFitContain;
+      applyModalImageFit();
+    });
+    modalImgEl.addEventListener('click', () => {
+      renderModalPhoto(state.activePhotoIndex + 1);
+    });
+
+    // Soporte táctil (swipe) en celular para pasar fotos
+    let touchStartX = 0;
+    modalGalleryStage.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    modalGalleryStage.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        if (diff < 0) renderModalPhoto(state.activePhotoIndex + 1);
+        else renderModalPhoto(state.activePhotoIndex - 1);
+      }
+    }, { passive: true });
+
+    document.getElementById('modal-close').addEventListener('click', closeRoomModal);
+    roomModal.addEventListener('click', (e) => { if (e.target === roomModal) closeRoomModal(); });
+    window.addEventListener('keydown', (e) => {
+      if (roomModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeRoomModal();
+      if (e.key === 'ArrowRight') renderModalPhoto(state.activePhotoIndex + 1);
+      if (e.key === 'ArrowLeft') renderModalPhoto(state.activePhotoIndex - 1);
+    });
+    waCheckin.addEventListener('change', updateModalWhatsAppLink);
+    waCheckout.addEventListener('change', updateModalWhatsAppLink);
+
+    /* ==========================================================================
+       10. SCROLL-DRIVEN + PINNED SECTION + OBSERVERS
+       ========================================================================== */
+    const progressBar = document.getElementById('scroll-progress-bar');
+    const heroBgLayer = document.getElementById('hero-bg-layer');
+    const heroContentLayer = document.getElementById('hero-content-layer');
+
+    function handleScrollDriven() {
+      const scrollTop = window.scrollY;
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      progressBar.style.width = `${(scrollTop / docHeight) * 100}%`;
+
+      if (scrollTop < window.innerHeight * 1.2) {
+        const factor = scrollTop / window.innerHeight;
+        heroBgLayer.style.transform = `scale(${1 + factor * 0.12}) translate3d(0, ${scrollTop * 0.22}px, 0)`;
+        heroContentLayer.style.transform = `translate3d(0, ${scrollTop * 0.12}px, 0)`;
+        heroContentLayer.style.opacity = `${Math.max(0, 1 - factor * 1.15)}`;
+      }
+    }
+    window.addEventListener('scroll', () => requestAnimationFrame(handleScrollDriven), { passive: true });
+
+    function activatePinnedStep(index) {
+      state.activePinnedStep = index;
+      const n = index + 1;
+      document.getElementById('pinned-badge').textContent = `0${n} / 04`;
+      document.getElementById('pinned-title').textContent = t(`exp.c${n}.title`);
+      document.getElementById('pinned-caption').textContent = t(`exp.c${n}.desc`);
+
+      document.querySelectorAll('.pinned-slide').forEach((img, idx) => {
+        img.classList.toggle('opacity-100', idx === index);
+        img.classList.toggle('scale-100', idx === index);
+        img.classList.toggle('opacity-0', idx !== index);
+        img.classList.toggle('scale-105', idx !== index);
+      });
+
+      document.querySelectorAll('#pinned-dots span').forEach((dot, idx) => {
+        dot.className = idx === index
+          ? 'w-6 h-1.5 rounded-full bg-ambar-400 transition-all duration-300'
+          : 'w-2 h-1.5 rounded-full bg-lino-100/30 transition-all duration-300';
+      });
+
+      document.querySelectorAll('.pinned-step').forEach((step, idx) => {
+        step.style.borderColor = idx === index ? 'var(--border-strong)' : 'var(--border-subtle)';
+      });
+    }
+
+    const pinnedObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) activatePinnedStep(Number(entry.target.dataset.step));
+      });
+    }, { rootMargin: '-35% 0px -45% 0px', threshold: 0.1 });
+    document.querySelectorAll('.pinned-step').forEach(el => pinnedObserver.observe(el));
+
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal-up, .scale-in-el, .text-reveal-trigger').forEach(el => revealObserver.observe(el));
+
+    /* ==========================================================================
+       11. INICIALIZACIÓN
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('hero-bg-img').src = MEDIA_CONFIG.hero;
+      MEDIA_CONFIG.experience.forEach((url, idx) => {
+        const img = document.getElementById(`pinned-img-${idx}`);
+        if (img) img.src = url;
+      });
+
+      let savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem('arenal_theme') || 'dark'; } catch (e) {}
+      applyTheme(savedTheme);
+      applyLanguage('es');
+      handleScrollDriven();
+    });
+  </script>
+</body>
+</html>
