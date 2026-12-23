@@ -9,7 +9,7 @@ function getGeminiConfig() {
     process.env.GOOGLE_API_KEY ||
     ""
   ).trim();
-  const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const model = (process.env.GEMINI_MODEL || "gemini-helium").trim();
   return { apiKey, model };
 }
 
