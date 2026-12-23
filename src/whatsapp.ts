@@ -1,4 +1,4 @@
-// Cliente ligero de WhatsApp Cloud API (Meta)
+// Cliente ligero de WhatsApp Cloud API (Meta): texto, botón web, imágenes, PDFs y audio
 import type { LanguageCode } from "./types";
 
 const GRAPH_VERSION = "v25.0";
@@ -11,11 +11,15 @@ function getWhatsAppConfig() {
   };
 }
 
-async function sendWhatsAppPayload(payload: Record<string, unknown>) {
+/**
+ * Envía cualquier carga útil a la API de mensajes de WhatsApp Cloud.
+ * Devuelve true si Meta aceptó el envío, o false si hubo error.
+ */
+async function sendWhatsAppPayload(payload: Record<string, unknown>): Promise<boolean> {
   const { token, phoneNumberId } = getWhatsAppConfig();
   if (!token || !phoneNumberId) {
     console.error("Faltan WHATSAPP_TOKEN o PHONE_NUMBER_ID en variables de entorno.");
-    return;
+    return false;
   }
 
   const url = `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`;
@@ -36,21 +40,122 @@ async function sendWhatsAppPayload(payload: Record<string, unknown>) {
   if (!res.ok) {
     const errText = await res.text();
     console.error("Error enviando mensaje a WhatsApp:", res.status, errText);
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Sube un archivo binario (imagen, PDF, documento o audio) a Meta y devuelve su media_id.
+ */
+export async function uploadWhatsAppMedia(
+  buffer: Buffer,
+  mimeType: string,
+  filename: string
+): Promise<string | null> {
+  const { token, phoneNumberId } = getWhatsAppConfig();
+  if (!token || !phoneNumberId) {
+    console.error("Faltan WHATSAPP_TOKEN o PHONE_NUMBER_ID para subir archivo a Meta.");
+    return null;
+  }
+
+  const formData = new FormData();
+  formData.append("messaging_product", "whatsapp");
+  formData.append(
+    "file",
+    new Blob([new Uint8Array(buffer)], { type: mimeType }),
+    filename
+  );
+
+  try {
+    const uploadRes = await fetch(
+      `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/media`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      }
+    );
+
+    if (!uploadRes.ok) {
+      console.error("Error subiendo archivo a Meta:", uploadRes.status, await uploadRes.text());
+      return null;
+    }
+
+    const { id } = (await uploadRes.json()) as { id?: string };
+    return id || null;
+  } catch (err) {
+    console.error("Excepción subiendo archivo a Meta:", err);
+    return null;
   }
 }
 
-export async function sendTextMessage(to: string, body: string) {
-  await sendWhatsAppPayload({
+export async function sendTextMessage(to: string, body: string): Promise<boolean> {
+  return await sendWhatsAppPayload({
     to,
     type: "text",
     text: { preview_url: false, body },
   });
 }
 
-export async function sendWebsiteButton(to: string, lang: LanguageCode = "es") {
+/**
+ * Envía una imagen al cliente en WhatsApp (con texto/pie de foto opcional).
+ */
+export async function sendImageMessage(
+  to: string,
+  buffer: Buffer,
+  mimeType: string,
+  caption?: string,
+  filename = "imagen.jpg"
+): Promise<boolean> {
+  const mediaId = await uploadWhatsAppMedia(buffer, mimeType, filename);
+  if (!mediaId) return false;
+
+  const imageObj: Record<string, string> = { id: mediaId };
+  if (caption && caption.trim()) {
+    imageObj.caption = caption.trim().slice(0, 1024);
+  }
+
+  return await sendWhatsAppPayload({
+    to,
+    type: "image",
+    image: imageObj,
+  });
+}
+
+/**
+ * Envía un documento (por ejemplo PDF) al cliente en WhatsApp con su nombre de archivo y pie opcional.
+ */
+export async function sendDocumentMessage(
+  to: string,
+  buffer: Buffer,
+  mimeType: string,
+  filename: string,
+  caption?: string
+): Promise<boolean> {
+  const mediaId = await uploadWhatsAppMedia(buffer, mimeType, filename);
+  if (!mediaId) return false;
+
+  const docObj: Record<string, string> = {
+    id: mediaId,
+    filename: filename || "documento.pdf",
+  };
+  if (caption && caption.trim()) {
+    docObj.caption = caption.trim().slice(0, 1024);
+  }
+
+  return await sendWhatsAppPayload({
+    to,
+    type: "document",
+    document: docObj,
+  });
+}
+
+export async function sendWebsiteButton(to: string, lang: LanguageCode = "es"): Promise<boolean> {
   const { websiteUrl } = getWhatsAppConfig();
   if (!websiteUrl || websiteUrl.includes("tu-sitio-web.com")) {
-    return;
+    return false;
   }
 
   const bodyText =
@@ -60,7 +165,7 @@ export async function sendWebsiteButton(to: string, lang: LanguageCode = "es") {
 
   const buttonText = lang === "en" ? "Visit website" : "Ver página web";
 
-  await sendWhatsAppPayload({
+  return await sendWhatsAppPayload({
     to,
     type: "interactive",
     interactive: {
@@ -132,32 +237,12 @@ export async function sendVoiceNoteReply(to: string, text: string): Promise<bool
   const { audioContent } = (await ttsRes.json()) as { audioContent: string };
   const audioBuffer = Buffer.from(audioContent, "base64");
 
-  const { token, phoneNumberId } = getWhatsAppConfig();
-  const formData = new FormData();
-  formData.append("messaging_product", "whatsapp");
-  formData.append("file", new Blob([new Uint8Array(audioBuffer)], { type: "audio/ogg" }), "respuesta.ogg");
+  const mediaId = await uploadWhatsAppMedia(audioBuffer, "audio/ogg", "respuesta.ogg");
+  if (!mediaId) return false;
 
-  const uploadRes = await fetch(
-    `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/media`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData,
-    }
-  );
-
-  if (!uploadRes.ok) {
-    console.error("Error subiendo audio a Meta:", await uploadRes.text());
-    return false;
-  }
-
-  const { id: mediaId } = (await uploadRes.json()) as { id: string };
-
-  await sendWhatsAppPayload({
+  return await sendWhatsAppPayload({
     to,
     type: "audio",
     audio: { id: mediaId },
   });
-
-  return true;
 }

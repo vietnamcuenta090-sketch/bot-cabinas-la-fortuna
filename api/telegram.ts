@@ -1,4 +1,4 @@
-// Webhook de Telegram para controlar disponibilidad, SINPE y confirmaciones desde el grupo
+// Webhook de Telegram para controlar disponibilidad, SINPE, confirmaciones y envío de texto/imágenes/PDFs al cliente
 import {
   appendTurn,
   getPhoneByTelegramMessage,
@@ -9,12 +9,32 @@ import {
 import {
   answerCallbackQuery,
   calculatePaymentTerms,
+  downloadTelegramFile,
   editTelegramMessageStatus,
+  escapeHtml,
   sendGroupNote,
   SINPE_ACCOUNTS,
 } from "../src/telegram";
 import type { ApiRequest, ApiResponse, PaymentReceiver } from "../src/types";
-import { sendTextMessage } from "../src/whatsapp";
+import {
+  sendDocumentMessage,
+  sendImageMessage,
+  sendTextMessage,
+} from "../src/whatsapp";
+
+interface TelegramPhotoSize {
+  file_id: string;
+  width: number;
+  height: number;
+  file_size?: number;
+}
+
+interface TelegramDocument {
+  file_id: string;
+  file_name?: string;
+  mime_type?: string;
+  file_size?: number;
+}
 
 interface TelegramUpdate {
   callback_query?: {
@@ -33,6 +53,9 @@ interface TelegramUpdate {
     from?: { first_name?: string; is_bot?: boolean };
     chat: { id: number };
     text?: string;
+    caption?: string;
+    photo?: TelegramPhotoSize[];
+    document?: TelegramDocument;
     reply_to_message?: {
       message_id: number;
     };
@@ -92,7 +115,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         const account = SINPE_ACCOUNTS[receiver];
         const payment = calculatePaymentTerms(session.booking);
         const cabinName = session.booking?.cabin || (isEn ? "your selected stay" : "la cabina consultada");
-        const greeting = session.clientName ? (isEn ? `Great news, ${session.clientName}!` : `¡Excelente noticia, ${session.clientName}!`) : (isEn ? "Great news!" : "¡Excelente noticia!");
+        const greeting = session.clientName
+          ? (isEn ? `Great news, ${session.clientName}!` : `¡Excelente noticia, ${session.clientName}!`)
+          : (isEn ? "Great news!" : "¡Excelente noticia!");
 
         const waMsg = isEn
           ? [
@@ -218,8 +243,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       if (action === "py_no") {
         await answerCallbackQuery(cq.id, "Dale Responder (Reply) al comprobante para escribirle al cliente");
         const noteId = await sendGroupNote(
-          `⚠️ ${actor} marcó un detalle con el pago de <b>${session.clientName || phone}</b>.\n` +
-            `Dale <b>Responder (Reply)</b> a este mensaje o al comprobante con el texto exacto que querés enviarle por WhatsApp.`
+          `⚠️ ${escapeHtml(actor)} marcó un detalle con el pago de <b>${escapeHtml(session.clientName || phone)}</b>.\n` +
+            `Dale <b>Responder (Reply)</b> a este mensaje o al comprobante con el texto, foto o PDF que querés enviarle por WhatsApp.`
         );
         if (noteId) {
           await linkTelegramMessageToPhone(noteId, phone);
@@ -232,41 +257,106 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     // ------------------------------------------------------------------------
-    // 2. RESPUESTAS DIRECTAS DESDE EL GRUPO (Reply a una ficha → WhatsApp cliente)
+    // 2. RESPUESTAS DIRECTAS DESDE EL GRUPO (Reply con texto, foto o PDF → WhatsApp)
     // ------------------------------------------------------------------------
     if (update.message && !update.message.from?.is_bot && update.message.reply_to_message) {
-      const chatId = update.message.chat.id;
+      const msg = update.message;
+      const chatId = msg.chat.id;
       if (allowedChatId && String(chatId) !== allowedChatId) {
         return res.status(200).json({ ok: true });
       }
 
-      const replyText = (update.message.text || "").trim();
-      if (!replyText) return res.status(200).json({ ok: true });
-
-      const phone = await getPhoneByTelegramMessage(update.message.reply_to_message.message_id);
+      const phone = await getPhoneByTelegramMessage(msg.reply_to_message.message_id);
       if (!phone) {
         return res.status(200).json({ ok: true });
       }
 
       const session = await getSession(phone);
+      const clientLabel = escapeHtml(session.clientName || phone);
+      const replyText = (msg.text || "").trim();
+      const caption = (msg.caption || "").trim();
 
-      // Comando /liberar devuelve el chat al bot de IA sin escribirle al cliente
+      // --- Comando /liberar: devuelve el chat al bot automático ---
       if (replyText.toLowerCase() === "/liberar") {
         session.status = "browsing";
         await saveSession(session);
-        await sendGroupNote(`🤖 Chat de <b>${session.clientName || phone}</b> devuelto al bot automático.`);
+        const noteId = await sendGroupNote(`🤖 Chat de <b>${clientLabel}</b> devuelto al bot automático.`);
+        if (noteId) await linkTelegramMessageToPhone(noteId, phone);
         return res.status(200).json({ ok: true });
       }
 
-      // Enviar texto manual escrito en Telegram directamente al WhatsApp del cliente
-      await sendTextMessage(phone, replyText);
+      // --- A) Reply con FOTO (imagen comprimida de Telegram) ---
+      if (msg.photo && msg.photo.length > 0) {
+        // Elegimos la versión de mayor resolución (último elemento del arreglo)
+        const bestPhoto = msg.photo[msg.photo.length - 1];
+        const file = await downloadTelegramFile(bestPhoto.file_id, "image/jpeg", "imagen.jpg");
+
+        if (!file) {
+          await sendGroupNote(`⚠️ No pude descargar la imagen desde Telegram para <b>${clientLabel}</b>.`);
+          return res.status(200).json({ ok: true });
+        }
+
+        const sent = await sendImageMessage(phone, file.buffer, file.mimeType, caption, file.filename);
+        if (!sent) {
+          await sendGroupNote(`⚠️ WhatsApp rechazó el envío de la imagen a <b>${clientLabel}</b>. Revisá los logs de Vercel.`);
+          return res.status(200).json({ ok: true });
+        }
+
+        session.lastBotMessageAt = Date.now();
+        appendTurn(session, "model", `[Imagen enviada]${caption ? " " + caption : ""}`);
+        await saveSession(session);
+
+        await linkTelegramMessageToPhone(msg.message_id, phone);
+        const confirmId = await sendGroupNote(`🖼️ Imagen enviada a <b>${clientLabel}</b> en WhatsApp.`);
+        if (confirmId) await linkTelegramMessageToPhone(confirmId, phone);
+        return res.status(200).json({ ok: true });
+      }
+
+      // --- B) Reply con DOCUMENTO (PDF o imagen enviada como archivo sin compresión) ---
+      if (msg.document?.file_id) {
+        const doc = msg.document;
+        const mimeType = doc.mime_type || "application/pdf";
+        const filename = doc.file_name || (mimeType.includes("pdf") ? "documento.pdf" : "archivo");
+
+        const file = await downloadTelegramFile(doc.file_id, mimeType, filename);
+        if (!file) {
+          await sendGroupNote(`⚠️ No pude descargar el archivo <b>${escapeHtml(filename)}</b> desde Telegram (máximo 20 MB).`);
+          return res.status(200).json({ ok: true });
+        }
+
+        const sent = await sendDocumentMessage(phone, file.buffer, file.mimeType, file.filename, caption);
+        if (!sent) {
+          await sendGroupNote(`⚠️ WhatsApp rechazó el archivo <b>${escapeHtml(file.filename)}</b> para <b>${clientLabel}</b>. Verificá que sea PDF o un formato soportado.`);
+          return res.status(200).json({ ok: true });
+        }
+
+        session.lastBotMessageAt = Date.now();
+        appendTurn(session, "model", `[Archivo enviado: ${file.filename}]${caption ? " " + caption : ""}`);
+        await saveSession(session);
+
+        await linkTelegramMessageToPhone(msg.message_id, phone);
+        const confirmId = await sendGroupNote(`📄 Archivo <b>${escapeHtml(file.filename)}</b> enviado a <b>${clientLabel}</b> en WhatsApp.`);
+        if (confirmId) await linkTelegramMessageToPhone(confirmId, phone);
+        return res.status(200).json({ ok: true });
+      }
+
+      // --- C) Reply con TEXTO normal ---
+      if (!replyText) return res.status(200).json({ ok: true });
+
+      const sent = await sendTextMessage(phone, replyText);
+      if (!sent) {
+        await sendGroupNote(`⚠️ No se pudo enviar el mensaje de texto a <b>${clientLabel}</b> en WhatsApp.`);
+        return res.status(200).json({ ok: true });
+      }
+
       session.lastBotMessageAt = Date.now();
       appendTurn(session, "model", replyText);
       await saveSession(session);
 
-      // Vinculamos también el nuevo mensaje para permitir seguir el hilo con Reply
-      await linkTelegramMessageToPhone(update.message.message_id, phone);
-      await sendGroupNote(`📤 Enviado a <b>${session.clientName || phone}</b> en WhatsApp.`);
+      // Vinculamos tanto el mensaje enviado como la confirmación para seguir el hilo fácilmente con Reply
+      await linkTelegramMessageToPhone(msg.message_id, phone);
+      const confirmId = await sendGroupNote(`📤 Enviado a <b>${clientLabel}</b> en WhatsApp.`);
+      if (confirmId) await linkTelegramMessageToPhone(confirmId, phone);
 
       return res.status(200).json({ ok: true });
     }

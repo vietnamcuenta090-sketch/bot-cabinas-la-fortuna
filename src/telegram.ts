@@ -286,3 +286,59 @@ export async function editTelegramMessageStatus(
     });
   }
 }
+
+/**
+ * Descarga un archivo (foto o documento/PDF) enviado en Telegram usando su file_id.
+ * Telegram permite descargar archivos de hasta 20 MB vía Bot API.
+ */
+export async function downloadTelegramFile(
+  fileId: string,
+  fallbackMime = "application/octet-stream",
+  fallbackName = "archivo"
+): Promise<{ buffer: Buffer; mimeType: string; filename: string } | null> {
+  const { token } = getTelegramConfig();
+  if (!token) {
+    console.error("Falta TELEGRAM_BOT_TOKEN para descargar archivo de Telegram.");
+    return null;
+  }
+
+  const fileInfo = await telegramApi<{ file_path?: string }>("getFile", {
+    file_id: fileId,
+  });
+
+  if (!fileInfo?.file_path) {
+    console.error("Telegram no devolvió file_path para:", fileId);
+    return null;
+  }
+
+  try {
+    const fileUrl = `https://api.telegram.org/file/bot${token}/${fileInfo.file_path}`;
+    const res = await fetch(fileUrl);
+    if (!res.ok) {
+      console.error("Error descargando archivo de Telegram:", res.status);
+      return null;
+    }
+
+    const arrayBuffer = await res.arrayBuffer();
+    const pathName = fileInfo.file_path.split("/").pop() || fallbackName;
+    const ext = pathName.split(".").pop()?.toLowerCase() || "";
+
+    // Inferir MIME por extensión si Telegram no lo especificó
+    let mimeType = fallbackMime;
+    if (!mimeType || mimeType === "application/octet-stream") {
+      if (ext === "pdf") mimeType = "application/pdf";
+      else if (ext === "png") mimeType = "image/png";
+      else if (ext === "webp") mimeType = "image/webp";
+      else if (ext === "jpg" || ext === "jpeg") mimeType = "image/jpeg";
+    }
+
+    return {
+      buffer: Buffer.from(arrayBuffer),
+      mimeType,
+      filename: fallbackName !== "archivo" ? fallbackName : pathName,
+    };
+  } catch (err) {
+    console.error("Excepción descargando archivo de Telegram:", err);
+    return null;
+  }
+}
