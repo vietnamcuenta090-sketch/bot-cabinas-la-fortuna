@@ -266,7 +266,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      const phone = await getPhoneByTelegramMessage(msg.reply_to_message.message_id);
+      const phone = await getPhoneByTelegramMessage(update.message.reply_to_message.message_id);
       if (!phone) {
         return res.status(200).json({ ok: true });
       }
