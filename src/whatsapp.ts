@@ -1,15 +1,23 @@
+// Cliente ligero de WhatsApp Cloud API (Meta)
+import type { LanguageCode } from "./types";
+
 const GRAPH_VERSION = "v25.0";
 
 function getWhatsAppConfig() {
   return {
-    token: process.env.WHATSAPP_TOKEN!,
-    phoneNumberId: process.env.PHONE_NUMBER_ID!,
-    websiteUrl: process.env.WEBSITE_URL || "https://villas-boutique-la-fortuna.vercel.app",
+    token: (process.env.WHATSAPP_TOKEN || "").trim(),
+    phoneNumberId: (process.env.PHONE_NUMBER_ID || "").trim(),
+    websiteUrl: (process.env.WEBSITE_URL || "https://villas-boutique-la-fortuna.vercel.app").trim(),
   };
 }
 
 async function sendWhatsAppPayload(payload: Record<string, unknown>) {
   const { token, phoneNumberId } = getWhatsAppConfig();
+  if (!token || !phoneNumberId) {
+    console.error("Faltan WHATSAPP_TOKEN o PHONE_NUMBER_ID en variables de entorno.");
+    return;
+  }
+
   const url = `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`;
 
   const res = await fetch(url, {
@@ -39,45 +47,31 @@ export async function sendTextMessage(to: string, body: string) {
   });
 }
 
-export async function sendWebsiteButton(to: string) {
+export async function sendWebsiteButton(to: string, lang: LanguageCode = "es") {
   const { websiteUrl } = getWhatsAppConfig();
   if (!websiteUrl || websiteUrl.includes("tu-sitio-web.com")) {
     return;
   }
+
+  const bodyText =
+    lang === "en"
+      ? "You can explore photos, details, and rates for all 25 stays on our website:"
+      : "Aquí podés ver fotos, detalles y tarifas de nuestras 25 opciones:";
+
+  const buttonText = lang === "en" ? "Visit website" : "Ver página web";
 
   await sendWhatsAppPayload({
     to,
     type: "interactive",
     interactive: {
       type: "cta_url",
-      body: {
-        text: "También podés ver fotos, detalles completos y solicitar tu reserva desde nuestra página web:",
-      },
+      body: { text: bodyText },
       action: {
         name: "cta_url",
         parameters: {
-          display_text: "Visitar sitio web",
+          display_text: buttonText,
           url: websiteUrl,
         },
-      },
-    },
-  });
-}
-
-export async function sendCatalogMessage(to: string) {
-  await sendWhatsAppPayload({
-    to,
-    type: "interactive",
-    interactive: {
-      type: "catalog_message",
-      body: {
-        text: "Explorá nuestras 25 villas y estudios boutique con fotos y tarifas directamente en el catálogo:",
-      },
-      footer: {
-        text: "Villas y Estudios Boutique La Fortuna",
-      },
-      action: {
-        name: "catalog_message",
       },
     },
   });
@@ -102,12 +96,12 @@ export async function downloadWhatsAppMedia(mediaId: string): Promise<{
 
   return {
     buffer: Buffer.from(arrayBuffer),
-    mimeType: metaData.mime_type.split(";")[0],
+    mimeType: (metaData.mime_type || "application/octet-stream").split(";")[0],
   };
 }
 
 export async function sendVoiceNoteReply(to: string, text: string): Promise<boolean> {
-  const ttsKey = process.env.GOOGLE_TTS_API_KEY;
+  const ttsKey = (process.env.GOOGLE_TTS_API_KEY || "").trim();
   if (!ttsKey) return false;
 
   const cleanText = text.replace(/[*_~`#]/g, "");
@@ -141,11 +135,7 @@ export async function sendVoiceNoteReply(to: string, text: string): Promise<bool
   const { token, phoneNumberId } = getWhatsAppConfig();
   const formData = new FormData();
   formData.append("messaging_product", "whatsapp");
-  formData.append(
-    "file",
-    new Blob([audioBuffer], { type: "audio/ogg" }),
-    "respuesta.ogg"
-  );
+  formData.append("file", new Blob([new Uint8Array(audioBuffer)], { type: "audio/ogg" }), "respuesta.ogg");
 
   const uploadRes = await fetch(
     `https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/media`,
