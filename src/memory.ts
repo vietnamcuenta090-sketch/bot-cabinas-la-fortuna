@@ -60,6 +60,8 @@ export function createEmptySession(phone: string): ChatSession {
     language: "es",
     status: "browsing",
     paymentReceiver: null,
+    paymentIssue: false,
+    confirmedAt: null,
     booking: null,
     history: [],
     webButtonSent: false,
@@ -83,6 +85,8 @@ export async function getSession(phone: string): Promise<ChatSession> {
       ...createEmptySession(phone),
       ...parsed,
       phone,
+      paymentIssue: Boolean(parsed.paymentIssue),
+      confirmedAt: typeof parsed.confirmedAt === "number" ? parsed.confirmedAt : null,
       history: Array.isArray(parsed.history) ? parsed.history : [],
     };
   } catch {
@@ -149,7 +153,7 @@ export async function getPhoneByTelegramMessage(telegramMessageId: number): Prom
 
 /**
  * Programa el chequeo de seguimiento a los 5 minutos en Upstash QStash.
- * El endpoint /api/followup verificará si el cliente respondió y garantizará que se envíe SOLO UNA VEZ por chat.
+ * El endpoint /api/followup verificará el estado de la reserva y garantizará que no se envíe tras pagos válidos.
  */
 export async function scheduleFollowup(phone: string, expectedBotMessageAt: number): Promise<void> {
   const qstashUrl = (process.env.QSTASH_URL || "https://qstash-us-east-1.upstash.io").trim().replace(/\/+$/, "");

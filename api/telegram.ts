@@ -5,6 +5,7 @@ import {
   getSession,
   linkTelegramMessageToPhone,
   saveSession,
+  scheduleFollowup,
 } from "../src/memory";
 import {
   answerCallbackQuery,
@@ -146,6 +147,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         await sendTextMessage(phone, waMsg);
         session.status = "awaiting_payment";
         session.paymentReceiver = receiver;
+        session.paymentIssue = false;
         session.lastBotMessageAt = Date.now();
         appendTurn(session, "model", waMsg);
         await saveSession(session);
@@ -161,7 +163,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- B) NO DISPONIBLE ---
+      // --- B) NO DISPONIBLE: Avisa al cliente y permite recordatorio a los 5 min si no contesta ---
       if (action === "noav") {
         const cabinName = session.booking?.cabin || (isEn ? "that stay" : "esa opción");
         const waMsg = isEn
@@ -169,11 +171,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           : `Hola${session.clientName ? ` ${session.clientName}` : ""}, ya revisé y lamentablemente *${cabinName}* no tiene disponibilidad para esas fechas. ¿Te gustaría probar otra fecha o que te recomiende una opción similar?`;
 
         await sendTextMessage(phone, waMsg);
+        const now = Date.now();
         session.status = "browsing";
         session.paymentReceiver = null;
-        session.lastBotMessageAt = Date.now();
+        session.paymentIssue = false;
+        session.followupSent = false; // Permite enviar seguimiento en 5 min si el cliente no contesta
+        session.lastBotMessageAt = now;
         appendTurn(session, "model", waMsg);
         await saveSession(session);
+
+        await scheduleFollowup(phone, now);
 
         await answerCallbackQuery(cq.id, "Avisado al cliente como no disponible");
         await editTelegramMessageStatus(
@@ -186,7 +193,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- C) PAGO VERIFICADO: Confirmar reserva final ---
+      // --- C) PAGO VERIFICADO: Confirmar reserva final y bloquear recordatorio de 5 min ---
       if (action === "py_ok") {
         const b = session.booking;
         const cabinName = b?.cabin || (isEn ? "Your boutique stay" : "Tu hospedaje");
@@ -223,8 +230,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
               .join("\n");
 
         await sendTextMessage(phone, waMsg);
+        const now = Date.now();
         session.status = "confirmed";
-        session.lastBotMessageAt = Date.now();
+        session.paymentIssue = false;
+        session.followupSent = true; // Bloquea por completo el recordatorio de 5 minutos
+        session.confirmedAt = now;
+        session.lastBotMessageAt = now;
         appendTurn(session, "model", waMsg);
         await saveSession(session);
 
@@ -239,8 +250,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- D) DETALLE CON EL PAGO ---
+      // --- D) DETALLE CON EL PAGO (comprobante falso / no ingresó): reactiva opción de seguimiento a 5 min ---
       if (action === "py_no") {
+        session.status = "awaiting_payment";
+        session.paymentIssue = true;
+        session.followupSent = false; // Permite enviar recordatorio a los 5 min después de avisarle al cliente
+        await saveSession(session);
+
         await answerCallbackQuery(cq.id, "Dale Responder (Reply) al comprobante para escribirle al cliente");
         const noteId = await sendGroupNote(
           `⚠️ ${escapeHtml(actor)} marcó un detalle con el pago de <b>${escapeHtml(session.clientName || phone)}</b>.\n` +
@@ -261,12 +277,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     // ------------------------------------------------------------------------
     if (update.message && !update.message.from?.is_bot && update.message.reply_to_message) {
       const msg = update.message;
+      const replyToMessageId = update.message.reply_to_message.message_id;
       const chatId = msg.chat.id;
       if (allowedChatId && String(chatId) !== allowedChatId) {
         return res.status(200).json({ ok: true });
       }
 
-      const phone = await getPhoneByTelegramMessage(update.message.reply_to_message.message_id);
+      const phone = await getPhoneByTelegramMessage(replyToMessageId);
       if (!phone) {
         return res.status(200).json({ ok: true });
       }
@@ -279,6 +296,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       // --- Comando /liberar: devuelve el chat al bot automático ---
       if (replyText.toLowerCase() === "/liberar") {
         session.status = "browsing";
+        session.paymentIssue = false;
         await saveSession(session);
         const noteId = await sendGroupNote(`🤖 Chat de <b>${clientLabel}</b> devuelto al bot automático.`);
         if (noteId) await linkTelegramMessageToPhone(noteId, phone);
@@ -287,7 +305,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
       // --- A) Reply con FOTO (imagen comprimida de Telegram) ---
       if (msg.photo && msg.photo.length > 0) {
-        // Elegimos la versión de mayor resolución (último elemento del arreglo)
         const bestPhoto = msg.photo[msg.photo.length - 1];
         const file = await downloadTelegramFile(bestPhoto.file_id, "image/jpeg", "imagen.jpg");
 
@@ -302,9 +319,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           return res.status(200).json({ ok: true });
         }
 
-        session.lastBotMessageAt = Date.now();
+        const now = Date.now();
+        session.lastBotMessageAt = now;
         appendTurn(session, "model", `[Imagen enviada]${caption ? " " + caption : ""}`);
         await saveSession(session);
+
+        // Si venimos de un comprobante inválido (py_no), programamos el recordatorio de 5 min si no responde
+        if (session.paymentIssue && !session.followupSent) {
+          await scheduleFollowup(phone, now);
+        }
 
         await linkTelegramMessageToPhone(msg.message_id, phone);
         const confirmId = await sendGroupNote(`🖼️ Imagen enviada a <b>${clientLabel}</b> en WhatsApp.`);
@@ -330,9 +353,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           return res.status(200).json({ ok: true });
         }
 
-        session.lastBotMessageAt = Date.now();
+        const now = Date.now();
+        session.lastBotMessageAt = now;
         appendTurn(session, "model", `[Archivo enviado: ${file.filename}]${caption ? " " + caption : ""}`);
         await saveSession(session);
+
+        if (session.paymentIssue && !session.followupSent) {
+          await scheduleFollowup(phone, now);
+        }
 
         await linkTelegramMessageToPhone(msg.message_id, phone);
         const confirmId = await sendGroupNote(`📄 Archivo <b>${escapeHtml(file.filename)}</b> enviado a <b>${clientLabel}</b> en WhatsApp.`);
@@ -349,11 +377,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      session.lastBotMessageAt = Date.now();
+      const now = Date.now();
+      session.lastBotMessageAt = now;
       appendTurn(session, "model", replyText);
       await saveSession(session);
 
-      // Vinculamos tanto el mensaje enviado como la confirmación para seguir el hilo fácilmente con Reply
+      // Si venimos de marcar un detalle con el pago (comprobante falso / no llegó),
+      // programamos el recordatorio a los 5 minutos por si el cliente no contesta
+      if (session.paymentIssue && !session.followupSent) {
+        await scheduleFollowup(phone, now);
+      }
+
       await linkTelegramMessageToPhone(msg.message_id, phone);
       const confirmId = await sendGroupNote(`📤 Enviado a <b>${clientLabel}</b> en WhatsApp.`);
       if (confirmId) await linkTelegramMessageToPhone(confirmId, phone);

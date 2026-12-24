@@ -33,6 +33,8 @@ export interface ChatSession {
   language: LanguageCode;
   status: ChatStatus;
   paymentReceiver: PaymentReceiver | null;
+  paymentIssue: boolean;      // true si Kendall o Erick marcaron que el comprobante es inválido o no llegó el pago
+  confirmedAt: number | null; // Timestamp de la última reserva confirmada
   booking: BookingDraft | null;
   history: ChatTurn[];
   webButtonSent: boolean;

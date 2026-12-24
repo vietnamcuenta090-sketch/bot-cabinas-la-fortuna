@@ -30,31 +30,52 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {
     const session = await getSession(phone);
 
-    // 1. Si ya se envió el seguimiento una vez en este chat, nunca se repite
+    // 1. Si ya se envió el seguimiento (o quedó bloqueado tras confirmar reserva), nunca se repite
     if (session.followupSent) {
       return res.status(200).json({ ok: true, skipped: "already_sent" });
     }
 
-    // 2. Si el chat ya pasó a solicitud de disponibilidad, pago o reserva confirmada, no enviamos seguimiento
-    if (session.status !== "browsing") {
+    // 2. NUNCA enviar seguimiento si el cliente ya mandó comprobante (verifying_payment)
+    //    o si la reserva ya fue confirmada (confirmed).
+    if (session.status === "verifying_payment" || session.status === "confirmed") {
       return res.status(200).json({ ok: true, skipped: `status_${session.status}` });
     }
 
-    // 3. Si hubo una interacción más reciente después de programar este aviso, dejamos que corra el aviso nuevo
+    // 3. Permitir seguimiento únicamente en dos escenarios:
+    //    - Exploración normal o cuando NO había disponibilidad ("browsing").
+    //    - Cuando el cliente mandó un comprobante inválido/falso y Kendall o Erick ya le avisaron (paymentIssue === true).
+    const isAllowedState =
+      session.status === "browsing" ||
+      (session.status === "awaiting_payment" && session.paymentIssue);
+
+    if (!isAllowedState) {
+      return res.status(200).json({ ok: true, skipped: `status_${session.status}` });
+    }
+
+    // 4. Si hubo una interacción más reciente del bot/equipo después de programar este aviso, dejamos correr el nuevo
     if (expectedBotMessageAt && session.lastBotMessageAt > expectedBotMessageAt) {
       return res.status(200).json({ ok: true, skipped: "superseded_by_newer_turn" });
     }
 
-    // 4. Si el cliente ya respondió después del último mensaje del bot, no hace falta escribirle
+    // 5. Si el cliente ya respondió después del último mensaje, no hace falta escribirle
     if (session.lastUserMessageAt > session.lastBotMessageAt) {
       return res.status(200).json({ ok: true, skipped: "user_already_replied" });
     }
 
     const namePart = session.clientName ? ` ${session.clientName}` : "";
-    const followupMsg =
-      session.language === "en"
-        ? `Hi${namePart}, are you still interested in checking options or dates at Villas Boutique La Fortuna? I'm here whenever you're ready.`
-        : `Hola${namePart}, ¿seguís interesado en ver opciones o fechas en Villas Boutique La Fortuna? Con mucho gusto te ayudo cuando gustés.`;
+    let followupMsg: string;
+
+    if (session.paymentIssue) {
+      followupMsg =
+        session.language === "en"
+          ? `Hi${namePart}, were you able to check the payment receipt, or are you still interested in keeping your booking at Villas Boutique La Fortuna? I'm here whenever you're ready.`
+          : `Hola${namePart}, ¿pudiste revisar lo del comprobante de pago o seguís interesado en mantener tu reserva en Villas Boutique La Fortuna? Quedo atento.`;
+    } else {
+      followupMsg =
+        session.language === "en"
+          ? `Hi${namePart}, are you still interested in checking options or dates at Villas Boutique La Fortuna? I'm here whenever you're ready.`
+          : `Hola${namePart}, ¿seguís interesado en ver opciones o fechas en Villas Boutique La Fortuna? Con mucho gusto te ayudo cuando gustés.`;
+    }
 
     await sendTextMessage(phone, followupMsg);
 

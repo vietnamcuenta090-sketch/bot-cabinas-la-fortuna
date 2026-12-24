@@ -25,6 +25,9 @@ import {
 // Mensajes breves de cortesía mientras el cliente espera confirmación
 const SHORT_ACK_REGEX = /^(ok|okay|listo|gracias|muchas gracias|perfecto|pura vida|dale|bueno|excelente|genial|quedo atento|quedo atenta|thanks|thank you|great|sounds good|👍|🙏|👌)+[!.\s]*$/i;
 
+// 24 horas en milisegundos para distinguir un "gracias" tras confirmar vs. una consulta nueva otro día
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
 interface WhatsAppIncomingMessage {
   id: string;
   from: string;
@@ -89,6 +92,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     // ------------------------------------------------------------------------
     // CASO A: Cliente envía IMAGEN o PDF mientras esperamos pago (comprobante SINPE)
+    // Al recibir el comprobante, se detiene cualquier recordatorio de 5 minutos.
     // ------------------------------------------------------------------------
     const isMediaProof =
       (msg.type === "image" || msg.type === "document") &&
@@ -112,6 +116,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
         await sendTextMessage(phone, reply);
         session.status = "verifying_payment";
+        session.paymentIssue = false; // Limpia cualquier aviso previo: ahora se está validando un comprobante nuevo
         session.lastBotMessageAt = Date.now();
         appendTurn(session, "user", `[Comprobante enviado]${caption ? " " + caption : ""}`);
         appendTurn(session, "model", reply);
@@ -179,9 +184,21 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return res.status(200).json({ ok: true, ignoredType: msg.type });
     }
 
-    // Si estaba en estado confirmado y vuelve a escribir otro día, retomamos atención normal
+    // Si la reserva ya fue confirmada:
+    // - Dentro de las primeras 24 horas (ej. el cliente dice "Gracias" o pregunta la ubicación),
+    //   mantenemos followupSent = true para NO volver a mandar el recordatorio de 5 minutos.
+    // - Si escribe otro día (> 24 h después), reiniciamos el ciclo para una posible reserva nueva.
     if (session.status === "confirmed") {
-      session.status = "browsing";
+      const confirmedAgo = session.confirmedAt ? Date.now() - session.confirmedAt : 0;
+      if (confirmedAgo > ONE_DAY_MS) {
+        session.status = "browsing";
+        session.followupSent = false;
+        session.paymentIssue = false;
+        session.paymentReceiver = null;
+        session.booking = null;
+      } else {
+        session.followupSent = true;
+      }
     }
 
     const decision = await generateBotReply(session, userText, mediaPart);
@@ -215,6 +232,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     // Si el cliente confirmó que quiere verificar disponibilidad, enviamos la alerta a Telegram
     if (decision.requestAvailability) {
       session.status = "pending_availability";
+      session.paymentIssue = false;
       const tgMsgId = await sendAvailabilityAlert(session);
       if (tgMsgId) {
         await linkTelegramMessageToPhone(tgMsgId, phone);
@@ -225,7 +243,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     await saveSession(session);
 
-    // Programar seguimiento único a los 5 minutos (solo si aún no se ha enviado en este chat)
+    // Programar seguimiento único a los 5 minutos SOLO si está explorando y no tiene reserva confirmada
     if (!session.followupSent && session.status === "browsing") {
       await scheduleFollowup(phone, now);
     }
