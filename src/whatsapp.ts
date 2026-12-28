@@ -7,7 +7,7 @@ function getWhatsAppConfig() {
   return {
     token: (process.env.WHATSAPP_TOKEN || "").trim(),
     phoneNumberId: (process.env.PHONE_NUMBER_ID || "").trim(),
-    websiteUrl: (process.env.WEBSITE_URL || "https://villas-boutique-la-fortuna.vercel.app").trim(),
+    websiteUrl: process.env.PUBLIC_WEBSITE_URL?.trim() || "https://www.villasboutiquelafortuna.com",
   };
 }
 
