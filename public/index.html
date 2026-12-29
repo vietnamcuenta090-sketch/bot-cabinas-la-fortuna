@@ -3,6 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (location.hostname !== 'www.villasboutiquelafortuna.com') return;
+      const id = 'G-GZVNS9681F', key = 'villas-analytics-v1';
+      let choice, started = false;
+      try { choice = localStorage.getItem(key); } catch {}
+      const box = document.createElement('aside');
+      box.style.cssText = 'position:fixed;bottom:18px;left:4%;width:min(370px,92%);z-index:9999;padding:18px;border-radius:15px;background:#113e3b;color:white;font:15px/1.45 system-ui;box-shadow:0 4px 24px #0003';
+      const info = document.createElement('p');
+      const button = () => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.cssText = 'padding:9px 14px;margin:12px 8px 0 0;border:1px solid currentColor;border-radius:20px;font:inherit;cursor:pointer';
+        return b;
+      };
+      const yes = button(), no = button(), manage = button();
+      box.append(info, yes, no);
+      document.body.append(box);
+      (document.querySelector('footer') || document.body).append(manage);
+      function translate() {
+        const en = document.documentElement.lang.startsWith('en');
+        info.textContent = en ? 'May we use Google Analytics cookies to measure visits and WhatsApp clicks? You can change your choice in Cookie settings.' : '¿Aceptás cookies de Google Analytics para medir visitas y clics en WhatsApp? Podés cambiar tu elección en Ajustes de cookies.';
+        yes.textContent = en ? 'Accept' : 'Aceptar';
+        no.textContent = en ? 'Decline' : 'Rechazar';
+        manage.textContent = en ? 'Cookie settings' : 'Ajustes de cookies';
+      }
+      translate();
+      new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+      manage.onclick = () => { box.hidden = false; yes.focus(); };
+      function apply(value) {
+        box.hidden = true;
+        window['ga-disable-' + id] = value !== 'yes';
+        if (value !== 'yes' || started) return;
+        started = true;
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ window.dataLayer.push(arguments); }
+        gtag('consent', 'default', {analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+        gtag('js', new Date());
+        gtag('config', id, {allow_google_signals:false, allow_ad_personalization_signals:false, page_location:location.origin + location.pathname});
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        document.head.append(tag);
+        document.addEventListener('click', event => {
+          const link = event.target.closest('a[href]');
+          if (!link || link.hostname !== 'wa.me' || window['ga-disable-' + id]) return;
+          const text = new URL(link.href).searchParams.get('text') || '';
+          const names = Array.from(document.querySelectorAll('[data-open-modal][aria-label]'), el => el.getAttribute('aria-label'));
+          const room = names.sort((a,b) => b.length - a.length).find(name => name && text.includes(name));
+          gtag('event', 'whatsapp_click', {room_name:room || 'general', site_language:document.documentElement.lang});
+        }, true);
+      }
+      function save(value) {
+        try { localStorage.setItem(key, value); } catch {}
+        apply(value);
+      }
+      yes.onclick = () => save('yes');
+      no.onclick = () => save('no');
+      if (choice === 'yes' || choice === 'no') apply(choice);
+    });
+  </script>
   <title>Villas Boutique La Fortuna | Hospedaje cerca del Volcán Arenal</title>
   <meta name="description" content="Explorá villas y estudios en La Fortuna, Costa Rica, con opciones de jacuzzi privado y vistas al Volcán Arenal. Consultá disponibilidad por WhatsApp." />
   <link rel="canonical" href="https://www.villasboutiquelafortuna.com/" />
