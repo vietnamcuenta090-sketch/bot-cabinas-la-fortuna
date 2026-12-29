@@ -3,8 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Villas Boutique — La Fortuna, Costa Rica</title>
-  <meta name="description" content="Villas y estudios boutique con jacuzzi privado, spa y vistas al Volcán Arenal en La Fortuna, Costa Rica." />
+  <title>Villas Boutique La Fortuna | Hospedaje cerca del Volcán Arenal</title>
+  <meta name="description" content="Explorá villas y estudios en La Fortuna, Costa Rica, con opciones de jacuzzi privado y vistas al Volcán Arenal. Consultá disponibilidad por WhatsApp." />
+  <link rel="canonical" href="https://www.villasboutiquelafortuna.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.villasboutiquelafortuna.com/" />
+  <meta property="og:site_name" content="Villas Boutique La Fortuna" />
+  <meta property="og:title" content="Villas Boutique La Fortuna | Hospedaje cerca del Volcán Arenal" />
+  <meta property="og:description" content="Explorá villas y estudios en La Fortuna, Costa Rica, con opciones de jacuzzi privado y vistas al Volcán Arenal. Consultá disponibilidad por WhatsApp." />
+  <meta property="og:locale" content="es_CR" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    "name": "Villas Boutique La Fortuna",
+    "url": "https://www.villasboutiquelafortuna.com/",
+    "telephone": "+50684510806",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "La Fortuna",
+      "addressRegion": "Alajuela",
+      "addressCountry": "CR"
+    }
+  }
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const description = document.querySelector('meta[name="description"]');
+      const spanish = [document.title, description.content];
+      const english = [
+        'Villas Boutique La Fortuna | Stays near Arenal Volcano',
+        'Explore villas and studios in La Fortuna, Costa Rica, with private hot tub and Arenal Volcano view options. Check availability on WhatsApp.'
+      ];
+      function updateMetadata(en) {
+        const [title, text] = en ? english : spanish;
+        document.title = title;
+        description.content = text;
+        document.querySelector('meta[property="og:title"]').content = title;
+        document.querySelector('meta[property="og:description"]').content = text;
+        document.querySelector('meta[property="og:locale"]').content = en ? 'en_US' : 'es_CR';
+      }
+      const syncLanguage = () => updateMetadata(document.documentElement.lang.startsWith('en') ||
+        document.querySelector('a[href="#experiencia"]')?.textContent.trim() === 'The Experience');
+      new MutationObserver(syncLanguage).observe(document.documentElement, { attributeFilter: ['lang'] });
+      document.getElementById('btn-lang-en')?.addEventListener('click', () => updateMetadata(true));
+      document.getElementById('btn-lang-es')?.addEventListener('click', () => updateMetadata(false));
+      window.addEventListener('load', syncLanguage);
+      syncLanguage();
+    });
+  </script>
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAwFBMVEX6+PHHxr70n0amqqHwm0PtmEDVmFXslT3rkzrolD3klEDYlEnpkDfkkDnkjTXdjzzdijbWijnMhzvBfza4eDGydjJ8fnKebTKOYy2DYDB2WCxcZVxjVDRkTilQSTBNQyZDPSU3OikuMyIkMCUfKh8aKSAXJyAWJh4VJh8VJh4TJiEVJR4UJR8UJR4TJR8TJR4TJB4SJB4RJB4QIh0NIh0MIR0NHxoKIB0JHx0GHhwGHRsEHRwEHBwDHBwDGRUAEg2Bn7tcAAAE4ElEQVR42u2X25KiSBCGVSAUQkFEVHCR86kZGrBAQATf/602C9qzTe/G3MzF5AWhFfwfmVlZVVmD5Ddt8BfwBwJCr7Uwvh+MfM/zPT+IfgJEXpJX9elUVwXyrm/7UQaD1elUpmHYCwhQleiKtNlIiuacUq9zKTnmxk6GQVk1yyLsuFF08fEGiMPS/kdgRq1RC8moQJz4BdqJHEVio/i1VqIAv5umGYofAVFS7hYjkvkyasTJKA3Co74kKYaDEY7jaIre2LmfxMjQNLsjXABxkklYTsGD4xgSfo5EOysUhoJ/FMd9PSnBKNxMV2RlZ6N7QJRvRvCZEb9RDdPQFZEiOVKwZQCRCwmPaYpIjzluzBu5q2prSdOK8AbwjjLoKUqyqjJL0+KUayLJUAuGoTnZ7saqQhPAibFgI1UTZeMeEOY6jpvZ1cgNIkixFxapRMEItdBr5AVhO1aGa/CB2tSGoimKcxdCWKyxA2rtXmc/iCuZhJDNwr0WlYtSIMxmemmompXektg5MJJq564q4rCSRgvQ31dKai3o+XhTojRH0W0aPXgVcuXtHwt4j2StdB/qzq0UcGFhofChkOIMMjb6p358Gaa2yl5qNxYm84laBvelHCGLh2Ix0+fFEuL6ejS/ksfziVz594AwM2C2xexFX1hOGj6PabP5ZFM9eNDmkFzfqJd4NX5pZY+jUWbwbwAGnoOT96RXOWYsWFnwkAJkLWYvgOwNAL7P0TQzfvIhRrbAPgOi1OIZ8hHglqBnlPWYXj74gD14SWKSIIEi12XwpKeV2hOBYN8RIAfz+fRpGmFuNiQthLc6co8aj/UOskV6srTS6/tBqU7nc+NWHx3gqFIMo+eXUb9s9Sf/EzUuJthXgl9JU3a5f9oTITMLhrwG5nb6wvk8mNsPV5xMxCthHwjs9C4FXznwTxLEsL/odaw/N4ePw3CwaixMcDoCRDDDEURPgCg1eFjNpX+Lv9muzPRADLbnxhYnU7GryTBfs9PNfboH1xKn6CXeJt0Kvj+Wz9vBYHjYI/Ow3R5tcdoRgkKbP6TwCoj3tkBTSuX7ZasvmhUAPhKnIQaDbdMS3BQcFCED9w5cN1W/VGmGM7Ki1VfO4UAMd42DswBp2NvibCr+2pfylBXj9ydTF0Te6b2DvgLTD85RJwgTuZm9BB8ybc7Cphy+BcRRtqbo9WKM9ciED4PpB2+LOZ9+1kYhsKz6tEfdjrYQlsmYhl28DD+a3QBihzk8rzBnd/gMMktk2flTAh4P1yA3FzTHW7nvpOZqNxwQxOq8BVvp58/EqZUpP90UUc/p7EMGZ7B2mu2QIIhWSgyxEcTQrFVYROs06QNADencbCL+ghnotMRKtx3bXA22tcaDHqGov0OBXWTGTcRmS0Ah26bTNIfPD+esD89YL77skK8tDuxjM2683g+hgs9g3YNYwSbAXtZDf4+ECXD06Djwiw0JnQe9nQX/pUtz65bwsV1dbWcs2O/0b9q8L8L5ZlaP/l2f6NYKPjtSpzU77fv++0bzi1DEMa4uQ+jTv+9U/UqZzqeY4Odmv/6bVrcjSKX7o/67XjnoCDXWL/v03zbbLYHdLH/Sf9+tAwFW75xdWr36nnYfE/gf9X33BRzFj/reC0dYqGYe/M6NJSzfrN//deV5e0f5e+378wD/Akm/okFVApeNAAAAAElFTkSuQmCC" />
 
   <!-- Tipografía Editorial: Playfair Display (Serif) + Plus Jakarta Sans (Sans-serif) -->
