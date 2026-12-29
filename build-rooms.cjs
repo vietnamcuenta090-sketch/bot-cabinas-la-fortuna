@@ -56,13 +56,15 @@ ${consent.replace("room || 'general'",'room || document.body.dataset.room')}
 <footer>La Fortuna, Alajuela · Costa Rica<br><a href="/#ubicacion">${pick('Ubicación','Location')}</a> </footer></body></html>`);
     }
   }
+  // Vercel can run the same build twice. Regenerate all room files each time.
+  const alreadyLinked = home.includes('const ROOM_LINKS = ') && home.includes('Alojamientos · All stays');
   const marker=home.match(/\$\{room\.name\}\s*<\/h3>/)?.[0];
-  if(!marker||!home.includes(marker)||!home.includes('</footer>')) throw Error('Check homepage markup');
-  const index=home.replace(/const ROOMS_DATA\s*=/,()=>`const ROOM_LINKS = ${JSON.stringify(routes)};\nconst ROOMS_DATA =`).replace(marker,()=>'<a href="${ROOM_LINKS[room.id][state.lang] || ROOM_LINKS[room.id].es}">${room.name} ↗</a></h3>');
+  if(!alreadyLinked && (!marker || !home.includes('</footer>'))) throw Error('Check homepage markup');
+  const index=alreadyLinked ? home : home.replace(/const ROOMS_DATA\s*=/,()=>`const ROOM_LINKS = ${JSON.stringify(routes)};\nconst ROOMS_DATA =`).replace(marker,()=>'<a href="${ROOM_LINKS[room.id][state.lang] || ROOM_LINKS[room.id].es}">${room.name} ↗</a></h3>');
   const directory=`<details style="max-width:1100px;margin:24px auto;padding:12px"><summary style="cursor:pointer">Alojamientos · All stays</summary><ul style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:18px 0">${rooms.map(r=>`<li><a href="${path(r,'es')}">${escape(r.name)}</a> · <a href="${path(r,'en')}" lang="en" aria-label="${escape(r.name)} in English">EN</a></li>`).join('')}</ul></details>`;
   const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+['/',...pages.keys()].map(x=>`  <url><loc>${origin+x}</loc></url>`).join('\n')+'\n</urlset>\n';
   pages.set('/sitemap.xml',sitemap);
-  pages.set('/index.html',index.replace('</footer>',()=>directory+'</footer>'));
+  pages.set('/index.html',alreadyLinked ? home : index.replace('</footer>',()=>directory+'</footer>'));
   return pages;
 }
 
