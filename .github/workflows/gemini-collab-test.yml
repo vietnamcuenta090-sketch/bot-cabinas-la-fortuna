@@ -1,0 +1,31 @@
+name: Gemini collaboration smoke test
+on:
+  push:
+    branches: [collab/setup]
+    paths: ['.github/workflows/gemini-collab-test.yml']
+permissions: {}
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Gemini API access (no generation)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_COLLAB_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, urllib.request, urllib.error, json
+          key = os.environ.get("GEMINI_API_KEY")
+          if not key:
+              raise SystemExit("Missing GEMINI_COLLAB_API_KEY")
+          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", headers={"x-goog-api-key": key})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Gemini API HTTP {exc.code}")
+          models = [m["name"] for m in data.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+          if not models:
+              raise SystemExit("No generation models listed")
+          print("Gemini API authentication succeeded. Available generation models:", len(models))
+          PY
