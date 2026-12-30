@@ -1,4 +1,4 @@
-// Tipos compartidos para sesiones, reservas, Gemini y funciones serverless de Vercel
+// Tipos compartidos para sesiones, reservas, reembolsos, Gemini y funciones serverless de Vercel
 
 export type LanguageCode = "es" | "en";
 
@@ -7,6 +7,7 @@ export type ChatStatus =
   | "pending_availability"  // Esperando que Kendall o Erick verifiquen disponibilidad en Telegram
   | "awaiting_payment"      // Cabina apartada (30-60 min) esperando comprobante SINPE
   | "verifying_payment"     // Comprobante recibido, esperando confirmación final en Telegram
+  | "pending_refund_review" // Solicitud de reembolso/reprogramación enviada a los jefes en Telegram
   | "confirmed";            // Reserva confirmada
 
 export type PaymentReceiver = "kendall" | "erick";
@@ -27,15 +28,38 @@ export interface BookingDraft {
   notes: string | null;
 }
 
+export type CalendarCheckStatus = "available" | "unavailable" | "no_calendar" | "error";
+
+export interface RefundRequestDraft {
+  originalCabin: string | null;
+  originalCheckIn: string | null;
+  originalCheckOut: string | null;
+  originalNights: number | null;
+  originalConfirmedByClient: boolean;
+  reason: string | null;
+  wantsReschedule: boolean;
+  newCabin: string | null;
+  newCheckIn: string | null;
+  newCheckOut: string | null;
+  newCheckInIso: string | null;   // Formato YYYY-MM-DD para consultar iCal
+  newCheckOutIso: string | null;  // Formato YYYY-MM-DD para consultar iCal
+  newNights: number | null;
+  calendarStatus?: CalendarCheckStatus | null;
+  alternativesSummary?: string | null;
+  notifiedAt?: number | null;
+}
+
 export interface ChatSession {
   phone: string;
   clientName: string | null;
   language: LanguageCode;
   status: ChatStatus;
   paymentReceiver: PaymentReceiver | null;
-  paymentIssue: boolean;      // true si Kendall o Erick marcaron que el comprobante es inválido o no llegó el pago
-  confirmedAt: number | null; // Timestamp de la última reserva confirmada
+  paymentIssue: boolean;                    // true si Kendall o Erick marcaron detalle con el comprobante
+  confirmedAt: number | null;               // Timestamp de la última reserva confirmada
   booking: BookingDraft | null;
+  lastConfirmedBooking: BookingDraft | null; // Se conserva incluso >24 h tras confirmar para validar cambios/reembolsos
+  refundRequest: RefundRequestDraft | null;  // Borrador activo de solicitud de reembolso o reprogramación
   history: ChatTurn[];
   webButtonSent: boolean;
   followupSent: boolean;
@@ -50,7 +74,9 @@ export interface GeminiDecision {
   language: LanguageCode;
   sendWebButton: boolean;
   requestAvailability: boolean;
+  sendRefundAlert: boolean;
   booking: BookingDraft | null;
+  refundRequest: RefundRequestDraft | null;
 }
 
 // Interfaces ligeras compatibles con Vercel Serverless Functions (sin depender de @vercel/node)

@@ -1,10 +1,10 @@
 // Gestión de memoria persistente en Upstash Redis y recordatorio de 5 min con Upstash QStash
 import type { ChatSession, ChatTurn } from "./types";
 
-const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 días de memoria por cliente
-const DEDUP_TTL_SECONDS = 60 * 60 * 24;       // 24 horas para evitar mensajes duplicados de Meta
-const TG_MAP_TTL_SECONDS = 60 * 60 * 24 * 7;  // 7 días para vincular respuestas en Telegram con el cliente
-const MAX_HISTORY_TURNS = 14;                 // Historial reciente para mantener contexto sin gastar tokens de más
+const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 días de memoria por cliente (conserva datos de reservas confirmadas)
+const DEDUP_TTL_SECONDS = 60 * 60 * 24;        // 24 horas para evitar mensajes duplicados de Meta
+const TG_MAP_TTL_SECONDS = 60 * 60 * 24 * 14;  // 14 días para vincular respuestas en Telegram con el cliente
+const MAX_HISTORY_TURNS = 16;                  // Historial reciente para mantener contexto sin gastar tokens de más
 
 function getRedisConfig() {
   const url = (process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
@@ -63,6 +63,8 @@ export function createEmptySession(phone: string): ChatSession {
     paymentIssue: false,
     confirmedAt: null,
     booking: null,
+    lastConfirmedBooking: null,
+    refundRequest: null,
     history: [],
     webButtonSent: false,
     followupSent: false,
@@ -87,6 +89,8 @@ export async function getSession(phone: string): Promise<ChatSession> {
       phone,
       paymentIssue: Boolean(parsed.paymentIssue),
       confirmedAt: typeof parsed.confirmedAt === "number" ? parsed.confirmedAt : null,
+      lastConfirmedBooking: parsed.lastConfirmedBooking ?? null,
+      refundRequest: parsed.refundRequest ?? null,
       history: Array.isArray(parsed.history) ? parsed.history : [],
     };
   } catch {
@@ -124,12 +128,10 @@ export function appendTurn(session: ChatSession, role: ChatTurn["role"], text: s
 
 /**
  * Evita responder dos veces al mismo mensaje cuando Meta reintenta un webhook.
- * Devuelve true si es un mensaje NUEVO, false si ya fue procesado.
  */
 export async function claimMessageId(messageId: string): Promise<boolean> {
   if (!messageId) return true;
   const result = await redisCommand<string>(["SET", `wamid:${messageId}`, "1", "EX", DEDUP_TTL_SECONDS, "NX"]);
-  // Si Redis no está disponible (result null), permitimos procesar para no dejar al cliente sin respuesta
   if (result === null && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
     return true;
   }
@@ -138,7 +140,6 @@ export async function claimMessageId(messageId: string): Promise<boolean> {
 
 /**
  * Vincula el ID de un mensaje enviado en el grupo de Telegram con el teléfono del cliente en WhatsApp.
- * Permite que Kendall o Erick respondan (Reply) en Telegram y el bot le escriba al cliente.
  */
 export async function linkTelegramMessageToPhone(telegramMessageId: number, phone: string): Promise<void> {
   await redisCommand(["SET", `tgmsg:${telegramMessageId}`, phone, "EX", TG_MAP_TTL_SECONDS]);
@@ -153,7 +154,6 @@ export async function getPhoneByTelegramMessage(telegramMessageId: number): Prom
 
 /**
  * Programa el chequeo de seguimiento a los 5 minutos en Upstash QStash.
- * El endpoint /api/followup verificará el estado de la reserva y garantizará que no se envíe tras pagos válidos.
  */
 export async function scheduleFollowup(phone: string, expectedBotMessageAt: number): Promise<void> {
   const qstashUrl = (process.env.QSTASH_URL || "https://qstash-us-east-1.upstash.io").trim().replace(/\/+$/, "");

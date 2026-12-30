@@ -1,4 +1,5 @@
 // Integración con el grupo privado de Telegram ("Alertas villas boutique")
+import type { RescheduleCheckResult } from "./calendar";
 import type { BookingDraft, ChatSession, PaymentReceiver } from "./types";
 
 export const SINPE_ACCOUNTS: Record<PaymentReceiver, { phoneDisplay: string; holder: string; shortLabel: string }> = {
@@ -114,7 +115,6 @@ export async function telegramApi<T = unknown>(
 
 /**
  * Envía una ficha de solicitud de disponibilidad al grupo con botones interactivos.
- * Devuelve el message_id de Telegram para vincular futuras respuestas (Reply).
  */
 export async function sendAvailabilityAlert(session: ChatSession): Promise<number | null> {
   const { chatId } = getTelegramConfig();
@@ -155,17 +155,105 @@ export async function sendAvailabilityAlert(session: ChatSession): Promise<numbe
     disable_web_page_preview: true,
     reply_markup: {
       inline_keyboard: [
-        [
-          { text: "✅ Disponible (SINPE Kendall)", callback_data: `av_k:${session.phone}` },
-        ],
-        [
-          { text: "✅ Disponible (SINPE Erick)", callback_data: `av_e:${session.phone}` },
-        ],
-        [
-          { text: "❌ No disponible", callback_data: `noav:${session.phone}` },
-        ],
+        [{ text: "✅ Disponible (SINPE Kendall)", callback_data: `av_k:${session.phone}` }],
+        [{ text: "✅ Disponible (SINPE Erick)", callback_data: `av_e:${session.phone}` }],
+        [{ text: "❌ No disponible", callback_data: `noav:${session.phone}` }],
       ],
     },
+  });
+
+  return result?.message_id ?? null;
+}
+
+/**
+ * Envía al grupo de Telegram la notificación de solicitud de REEMBOLSO / REPROGRAMACIÓN
+ * con villa y fechas originales, motivo del cliente y resultado del chequeo automático de calendario iCal.
+ */
+export async function sendRefundAlert(
+  session: ChatSession,
+  checkResult: RescheduleCheckResult | null
+): Promise<number | null> {
+  const { chatId } = getTelegramConfig();
+  if (!chatId) {
+    console.error("Falta TELEGRAM_CHAT_ID en variables de entorno.");
+    return null;
+  }
+
+  const rf = session.refundRequest;
+  const saved = session.lastConfirmedBooking || session.booking;
+
+  const name = escapeHtml(session.clientName || "Cliente sin nombre");
+  const origCabin = escapeHtml(rf?.originalCabin || saved?.cabin || "Por confirmar");
+  const origCheckIn = rf?.originalCheckIn || saved?.checkIn;
+  const origCheckOut = rf?.originalCheckOut || saved?.checkOut;
+  const origDates = origCheckIn
+    ? `${escapeHtml(origCheckIn)}${origCheckOut ? ` → ${escapeHtml(origCheckOut)}` : ""}`
+    : "Por confirmar";
+  const reason = escapeHtml(rf?.reason || "No especificado");
+
+  const lines: string[] = [
+    "🚨 <b>SOLICITUD DE REEMBOLSO / CAMBIO DE FECHA</b>",
+    "",
+    `👤 <b>Cliente:</b> ${name}`,
+    `📱 <b>WhatsApp:</b> <a href="https://wa.me/${session.phone}">+${session.phone}</a>`,
+    `🏡 <b>Villa asignada:</b> ${origCabin}`,
+    `📅 <b>Fechas originales:</b> ${origDates}`,
+    `📝 <b>Motivo indicado:</b> ${reason}`,
+  ];
+
+  const hasNewDate = Boolean(rf?.newCheckIn || rf?.newCheckInIso);
+  if (hasNewDate) {
+    const newCabinTxt = escapeHtml(rf?.newCabin || checkResult?.cabinName || rf?.originalCabin || saved?.cabin || "Misma villa");
+    const newDatesTxt = rf?.newCheckIn
+      ? `${escapeHtml(rf.newCheckIn)}${rf.newCheckOut ? ` → ${escapeHtml(rf.newCheckOut)}` : ""}`
+      : `${escapeHtml(rf?.newCheckInIso || "")}${rf?.newCheckOutIso ? ` → ${escapeHtml(rf.newCheckOutIso)}` : ""}`;
+
+    lines.push("");
+    lines.push(`🔄 <b>Nueva fecha solicitada:</b> ${newDatesTxt} (${newCabinTxt})`);
+
+    if (checkResult) {
+      if (checkResult.status === "available") {
+        lines.push("✅ <b>Calendario Airbnb (iCal):</b> DISPONIBLE");
+      } else if (checkResult.status === "unavailable") {
+        lines.push("❌ <b>Calendario Airbnb (iCal):</b> OCUPADA para esas fechas");
+        if (checkResult.nearbyDates.length > 0) {
+          lines.push(
+            `📆 <b>Fechas cercanas ofrecidas:</b> ${escapeHtml(checkResult.nearbyDates.map((d) => d.label).join(" · "))}`
+          );
+        }
+        if (checkResult.similarCabins.length > 0) {
+          lines.push(
+            `🏡 <b>Villas similares ofrecidas:</b> ${escapeHtml(checkResult.similarCabins.map((c) => c.name).join(" · "))}`
+          );
+        }
+        lines.push("🤖 <i>El bot quedó activo por si el cliente elige alguna de estas alternativas.</i>");
+      } else if (checkResult.status === "no_calendar") {
+        lines.push("ℹ️ <b>Calendario iCal:</b> Esta villa aún no tiene enlace conectado (verificar manualmente en Airbnb).");
+      } else {
+        lines.push("⚠️ <b>Calendario iCal:</b> No se pudo consultar en este momento (verificar manualmente).");
+      }
+    }
+  } else {
+    lines.push("");
+    lines.push("🔄 <b>Nueva fecha solicitada:</b> Aún no indicó nueva fecha");
+  }
+
+  lines.push("");
+  lines.push("👇 <i>Validá con los botones de abajo o dale Responder (Reply) a este mensaje para escribirle directo en WhatsApp:</i>");
+
+  const buttons: Array<Array<{ text: string; callback_data: string }>> = [];
+  if (hasNewDate && checkResult?.status !== "unavailable") {
+    buttons.push([{ text: "✅ Aprobar cambio de fecha", callback_data: `rf_ok:${session.phone}` }]);
+  }
+  buttons.push([{ text: "📅 Mantener sin reembolso y pedir otra fecha", callback_data: `rf_alt:${session.phone}` }]);
+  buttons.push([{ text: "💬 Responder manual (Reply)", callback_data: `rf_man:${session.phone}` }]);
+
+  const result = await telegramApi<{ message_id: number }>("sendMessage", {
+    chat_id: chatId,
+    text: lines.join("\n"),
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    reply_markup: { inline_keyboard: buttons },
   });
 
   return result?.message_id ?? null;
@@ -238,7 +326,7 @@ export async function sendPaymentReceiptAlert(
 }
 
 /**
- * Envía un aviso informativo simple al grupo de Telegram (por ejemplo si el cliente escribe mientras espera).
+ * Envía un aviso informativo simple al grupo de Telegram.
  */
 export async function sendGroupNote(textHtml: string): Promise<number | null> {
   const { chatId } = getTelegramConfig();
@@ -289,7 +377,6 @@ export async function editTelegramMessageStatus(
 
 /**
  * Descarga un archivo (foto o documento/PDF) enviado en Telegram usando su file_id.
- * Telegram permite descargar archivos de hasta 20 MB vía Bot API.
  */
 export async function downloadTelegramFile(
   fileId: string,
@@ -323,7 +410,6 @@ export async function downloadTelegramFile(
     const pathName = fileInfo.file_path.split("/").pop() || fallbackName;
     const ext = pathName.split(".").pop()?.toLowerCase() || "";
 
-    // Inferir MIME por extensión si Telegram no lo especificó
     let mimeType = fallbackMime;
     if (!mimeType || mimeType === "application/octet-stream") {
       if (ext === "pdf") mimeType = "application/pdf";
