@@ -4,6 +4,61 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+    const link = document.getElementById('hero-wa-btn');
+    if (!link) return;
+    const box = document.createElement('div');
+    box.id = 'stay-quote';
+    box.innerHTML = '<strong></strong><details><summary></summary><div><label><span></span><input type="date"></label><label><span></span><input type="date"></label><label><span></span><input type="number" min="1" step="1" inputmode="numeric" placeholder="—"></label></div></details>';
+    link.parentElement.before(box);
+    link.parentElement.style.marginTop = '1rem';
+    const [start,end,people] = box.querySelectorAll('input');
+    const today = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Costa_Rica'}).format(new Date());
+    const shortDate = s => s.split('-').reverse().join('/');
+    const en = () => document.documentElement.lang.startsWith('en');
+    function updateQuote() {
+      start.min = today();
+      end.min = new Date(Date.parse((start.value || start.min)+'T00:00:00Z')+86400000).toISOString().slice(0,10);
+      const parts = [en() ? 'Hi! Could you check availability and the total price for a stay in La Fortuna?' : '¡Hola! ¿Me pueden confirmar disponibilidad y precio total para hospedarme en La Fortuna?'];
+      if (start.value && start.validity.valid) parts.push('Check-in: '+shortDate(start.value));
+      if (end.value && end.validity.valid) parts.push('Check-out: '+shortDate(end.value));
+      if (people.value && people.validity.valid) parts.push((en()?'Guests: ':'Huéspedes: ')+people.value);
+      link.href = 'https://wa.me/50684510806?text='+encodeURIComponent(parts.join('\n'));
+    }
+    function translateQuote() {
+      const english = en();
+      const labels = english ? ['Arrival','Departure','Guests'] : ['Entrada','Salida','Huéspedes'];
+      box.querySelectorAll('span').forEach((s,i) => s.textContent = labels[i]);
+      box.querySelector('summary').textContent = english ? 'Add dates and guests (optional)' : 'Agregar fechas y huéspedes (opcional)';
+      const prices = [...document.querySelectorAll('#rooms-container .price-display')];
+      const usd = prices.some(p=>p.textContent.includes('US$'));
+      const min = Math.min(...prices.map(p=>Number(usd?p.dataset.usd:p.dataset.crc)).filter(n=>n>0));
+      const price = usd ? 'US$'+min : '₡'+min.toLocaleString('es-CR');
+      box.querySelector('strong').textContent = Number.isFinite(min) ? (english ? 'From '+price+' per night' : 'Desde '+price+' por noche') : '';
+      link.querySelector('span').textContent = english ? 'Check rates on WhatsApp' : 'Consultar precios por WhatsApp';
+      updateQuote();
+    }
+    box.addEventListener('input',updateQuote);
+    link.addEventListener('click',event=>{
+      updateQuote();
+      const invalid = box.querySelector('input:invalid');
+      if(invalid){ event.preventDefault(); box.querySelector('details').open=true; invalid.reportValidity(); }
+    });
+    translateQuote();
+    new MutationObserver(translateQuote).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    for(const id of ['btn-crc','btn-usd','btn-lang-es','btn-lang-en']) document.getElementById(id)?.addEventListener('click',()=>setTimeout(translateQuote,350));
+  },0));
+  </script>
+  <style>
+    #stay-quote{margin:1.25rem auto 0;text-align:center;color:#fff;text-shadow:0 1px 5px #0009}
+    #stay-quote strong{font-size:1.25rem}
+    #stay-quote summary{cursor:pointer;font-size:.94rem;padding:.5rem;text-decoration:underline;text-underline-offset:4px}
+    #stay-quote details div{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;padding:.8rem;background:#0b1a16eb;border-radius:16px;width:fit-content;margin:auto}
+    #stay-quote label{display:grid;gap:.25rem;text-align:left;font-size:.85rem}
+    #stay-quote input{font:16px system-ui;color:#10291f;background:white;color-scheme:light;border-radius:8px;padding:.5rem;width:10rem;max-width:100%}
+    #stay-quote input[type=number]{width:6rem}
+  </style>
+  <script>
     document.addEventListener('DOMContentLoaded', () => {
       if (location.hostname !== 'www.villasboutiquelafortuna.com') return;
       const id = 'G-GZVNS9681F', key = 'villas-analytics-v1';
