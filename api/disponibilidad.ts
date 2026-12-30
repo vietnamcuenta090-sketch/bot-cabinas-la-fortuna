@@ -69,7 +69,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return;
   }
 
-  const icsUrl = map[id];
+  const icsUrl = (id === "villa-romantica" && process.env.AIRBNB_ICAL_VILLA_ROMANTICA?.trim()) || map[id];
   if (!icsUrl) {
     // Para cabinas sin link todavía (Villa Romántica, Green Buddha 1 y 3, Firebush)
     res.setHeader("Cache-Control", "public, s-maxage=300");
