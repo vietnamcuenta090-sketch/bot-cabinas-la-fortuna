@@ -48,6 +48,7 @@ jobs:
           if not report.strip():
               raise SystemExit("No report generated")
           import html
+          print("REPORT_JSON:", json.dumps({"report": report, "usage": result.get("usageMetadata", {}), "model": model}, ensure_ascii=True))
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
               f.write("## T-001 — pilot (untrusted model output)\n\n")
               f.write("<pre>" + html.escape(report[:12000]) + "</pre>\n\n")
