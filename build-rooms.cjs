@@ -14,6 +14,50 @@ function generate(home){
   const pages=new Map();
   if(rooms.length<25||new Set(rooms.map(slug)).size!==rooms.length) throw Error('Check room identifiers');
   const routes={};
+  home = addGuides(home,rooms,gallery,pages,path,escape,origin,consent);
+function addGuides(home,rooms,gallery,pages,path,escape,origin,consent){
+  const groups=[
+    ['jacuzzi-privado','private-hot-tub',r=>/jacuzzi (completamente )?privado/i.test(r.summary.es),
+      ['Jacuzzi privado','Alojamientos con jacuzzi privado en La Fortuna','¿Preferís relajarte bajo techo o al aire libre? Studio Mapache tiene el jacuzzi dentro del estudio. Los Studio Atardecer lo tienen en la terraza trasera, con horario de 8 a. m. a 10 p. m. Para usarlo más tarde, compará Green Buddha y Firebush.'],
+      ['Private hot tub','La Fortuna stays with a private hot tub','For an indoor soak, look at Studio Mapache. The Atardecer studios have a hot tub on the back terrace from 8 am to 10 pm. For a late soak after a day out, compare Green Buddha and Firebush.']],
+    ['vista-volcan-arenal','arenal-volcano-view',r=>/vista al volcán arenal/i.test(r.summary.es),
+      ['Vista al Arenal','Hospedaje con vista al Volcán Arenal','En los Studio Deluxe Vista podés ver el volcán desde la habitación. Si preferís una terraza con jacuzzi, compará las dos opciones Firebush y revisá el parqueo de cada una. La visibilidad depende del clima.'],
+      ['Volcano views','Where to stay in La Fortuna with views of Arenal Volcano','The Deluxe Vista studios face the volcano from the bedroom. For a terrace and a hot tub, compare the two Firebush stays and check their parking arrangements. Cloud cover can affect the view.']],
+    ['cabinas-economicas','budget-stays',r=>r.crc<=40000,
+      ['Hasta ₡40 000','Cabinas económicas en La Fortuna','Estas opciones tienen una tarifa base de hasta ₡40 000 por noche. Si querés cocinar, compará los estudios Coati y Superior. Para cuatro huéspedes, fijate en la distribución de la cama y el sofá cama. Confirmá el total para tus fechas antes de reservar.'],
+      ['Budget stays','Budget stays in La Fortuna, Costa Rica','These stays have a base rate of up to ₡40,000 per night. Compare Coati and Superior studios if you plan to cook. For four guests, check the bed and sofa bed layout. Confirm the total for your dates before booking.']],
+    ['familias','family-stays',r=>Number(r.capacity.es.match(/\d+/)?.[0])>=4,
+      ['Familias y grupos','Alojamientos para familias en La Fortuna','Para cuatro personas, los estudios con sofá cama permiten compartir un solo espacio. Si necesitás dos habitaciones separadas o viajan cinco personas, revisá Villa Pura Vida. Al consultar, indicá las edades de los niños y cuántas camas necesitan.'],
+      ['Families and groups','Family stays in La Fortuna for four or five guests','Studios with a sofa bed let four guests share one space. For two separate bedrooms or a group of five, look at Villa Pura Vida. When checking availability, mention the ages of children and how many beds you need.']],
+    ['villas-para-parejas','romantic-villas',r=>/^(Rainforest Wellness Villa|Romantic & Wellness Villa)/.test(r.name)&&/Hasta 2 personas/.test(r.capacity.es),
+      ['Villas para parejas','Villas para parejas en La Fortuna','Las Rainforest Wellness Villas tienen terraza con hamaca y jacuzzi privado. Si preferís vistas al Arenal y al Cerro Chato, explorá las dos terrazas de Romantic & Wellness Villa. Para una fecha especial, consultá la disponibilidad antes de organizar el viaje.'],
+      ['Couples','Romantic villas for two in La Fortuna','The Rainforest Wellness Villas have a terrace with a hammock and a private hot tub. For views of Arenal and Cerro Chato, explore the two terraces at Romantic & Wellness Villa. Check availability for your special date before planning the trip.']]
+  ].filter(g=>rooms.some(g[2]));
+  const route=(g,i)=>`/${i?'en/guides':'guias'}/${g[i]}.html`;
+  const links=(i,current)=>groups.filter(g=>g!==current).map(g=>`<a href="${route(g,i)}">${escape(g[3+i][0])}</a>`).join('');
+  for(const g of groups){
+    const list=rooms.filter(g[2]).sort((a,b)=>a.crc-b.crc);
+    for(const i of [0,1]){
+      const lang=i?'en':'es', [label,title,intro]=g[3+i],url=origin+route(g,i);
+      const photo=r=>new URL(gallery[r.id][0],origin).pathname;
+      const cards=list.map((r,n)=>`<article><a href="${path(r,lang)}"><img ${n?'loading="lazy"':'fetchpriority="high"'} src="${photo(r)}" alt="${escape(r.name)}"><div><small>${escape(r.capacity[lang])}</small><h2>${escape(r.name)}</h2><p>${escape(r.summary[lang])}</p><b>${i?'US$'+r.usd+' per night':'₡'+r.crc.toLocaleString('en-US').replaceAll(',',' ')+' por noche'}</b><span>${i?'Photos and details':'Fotos y detalles'} →</span></div></a></article>`).join('');
+      const query=(i?'Hello, could you check availability and rates for these options? ':'Hola, quisiera consultar disponibilidad y tarifas para estas opciones. ')+title;
+      pages.set(route(g,i),`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} | Villas Boutique</title><meta name="description" content="${escape(title)}. ${i?'Compare photos, nightly rates and availability in La Fortuna.':'Compará fotos, tarifas y disponibilidad en La Fortuna.'}">
+<link rel="canonical" href="${url}"><link rel="alternate" hreflang="es" href="${origin+route(g,0)}"><link rel="alternate" hreflang="en" href="${origin+route(g,1)}">
+<meta property="og:title" content="${title}"><meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+photo(list[0])}"><meta property="og:description" content="${escape(intro)}">
+${consent}
+<style>*{box-sizing:border-box}body{margin:auto;width:min(1150px,91%);background:#0b1918;color:#faf6eb;font:16px/1.65 system-ui}header,nav{display:flex;flex-wrap:wrap;gap:14px;padding:22px 0}header{justify-content:space-between;border-bottom:1px solid #ffffff30}a{color:inherit;text-underline-offset:4px}header a:first-child{font:22px Georgia;text-decoration:none}h1,h2{font:normal clamp(35px,4vw,58px)/1.1 Georgia;margin:16px 0;max-width:830px}h2{font-size:26px}main{padding:35px 0}small,span,nav{color:#e2c490}main>p{max-width:770px}section{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));margin:32px 0}article{background:#142a28;border-radius:18px;overflow:hidden}article a{display:flex;flex-direction:column;height:100%;text-decoration:none}article:hover{outline:1px solid #e2c490}img{width:100%;aspect-ratio:3/2;object-fit:cover}article div{display:flex;flex-direction:column;flex:1;padding:20px}article p{margin:0 0 18px}b{margin-top:auto}span{padding-top:10px}main>a{display:inline-block;background:#ead3a8;color:#102822;padding:12px 22px;border-radius:32px;font-weight:600;text-decoration:none}footer{padding:24px 0;border-top:1px solid #ffffff30}footer button{background:transparent;color:inherit}</style></head>
+<body><header><a href="/">Villas Boutique La Fortuna</a><a href="${route(g,1-i)}">${i?'Español':'English'}</a></header><main><small>LA FORTUNA · COSTA RICA</small><h1>${title}</h1><p>${escape(intro)}</p>
+<section>${cards}</section><p>${i?'Share your dates and guest count to confirm the total.':'Indicá las fechas y el número de huéspedes para confirmar el total.'}</p><a href="https://wa.me/50684510806?text=${encodeURIComponent(query)}" target="_blank" rel="noopener">${i?'Check dates on WhatsApp':'Consultar fechas por WhatsApp'}</a></main>
+<footer><a href="/#alojamientos">${i?'All stays':'Todos los alojamientos'}</a><nav>${links(i,g)}</nav></footer></body></html>`);
+    }
+  }
+  if(home.includes('id="stay-guides"'))return home;
+  const nav=`<style>#stay-guides{max-width:1180px;margin:0 auto 30px;padding:0 20px}#stay-guides nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#stay-guides a{border:1px solid currentColor;border-radius:30px;font-size:14px;padding:8px 15px}#stay-guides a:hover{background:#ead3a8;color:#102822}html:lang(en) #stay-guides [lang=es],html:not(:lang(en)) #stay-guides [lang=en]{display:none}</style><div class="t-text-primary" id="stay-guides"><nav lang="es" aria-label="Guías de hospedaje">${links(0)}</nav><nav lang="en" aria-label="Stay guides">${links(1)}</nav></div>`;
+  return home.replace(/<section id="alojamientos"[^>]*>/,s=>s+nav);
+}
+
   for(const r of rooms){
     routes[r.id]={es:path(r,'es'),en:path(r,'en')};
     const photos=[...new Set(gallery[r.id])].map(src=>new URL(src,origin).pathname);
