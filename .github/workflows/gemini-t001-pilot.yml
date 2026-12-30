@@ -1,0 +1,53 @@
+name: Gemini T-001 SEO pilot
+on:
+  push:
+    branches: [collab/setup]
+    paths: ['.github/workflows/gemini-t001-pilot.yml']
+permissions: {}
+concurrency:
+  group: gemini-t001-pilot
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: One bounded review of public metadata
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_COLLAB_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ["GEMINI_API_KEY"]
+          base = "https://generativelanguage.googleapis.com/v1beta/"
+          def request(path, payload=None):
+              headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+              req = urllib.request.Request(base + path, headers=headers, data=None if payload is None else json.dumps(payload).encode())
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as res:
+                      return json.load(res)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"Gemini API HTTP {exc.code}; no retry")
+          models = request("models?pageSize=100").get("models", [])
+          allowed = ["models/gemini-2.5-flash-lite", "models/gemini-2.5-flash"]
+          model = next((name for name in allowed if any(m.get("name")==name and "generateContent" in m.get("supportedGenerationMethods",[]) for m in models)), None)
+          if not model:
+              raise SystemExit("No approved low-cost model available; no generation")
+          prompt = """T-001 pilot: review ONLY the following public SEO metadata, in Spanish. Goal: direct bookings and WhatsApp inquiries for Villas Boutique La Fortuna, Costa Rica. Give five prioritized recommendations, evidence, and measurable acceptance criteria. Distinguish facts from hypotheses. Do not claim to have browsed the site or verified rankings, prices or availability. No code changes.
+          Title: Villas Boutique La Fortuna | Hospedaje cerca del Volcán Arenal
+          Description: Explorá villas y estudios en La Fortuna, Costa Rica, con opciones de jacuzzi privado y vistas al Volcán Arenal. Consultá disponibilidad por WhatsApp.
+          Canonical: https://www.villasboutiquelafortuna.com/
+          Open Graph title and description match the above. robots.txt allows crawling and points to sitemap.xml. Sitemap lists only the homepage.
+          """
+          result = request(model + ":generateContent", {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"maxOutputTokens":1200,"temperature":0.2,"thinkingConfig":{"thinkingBudget":0}}})
+          parts = result.get("candidates",[{}])[0].get("content",{}).get("parts",[])
+          report = "\n".join(p.get("text","") for p in parts if not p.get("thought"))
+          if not report.strip():
+              raise SystemExit("No report generated")
+          import html
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("## T-001 — pilot (untrusted model output)\n\n")
+              f.write("<pre>" + html.escape(report[:12000]) + "</pre>\n\n")
+              f.write("Model: " + model + "\n\n")
+              f.write("Usage: " + json.dumps(result.get("usageMetadata",{})) + "\n")
+          PY
