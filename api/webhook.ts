@@ -1,4 +1,10 @@
 // Webhook oficial de WhatsApp Cloud API para Villas Boutique La Fortuna
+import {
+  checkRescheduleAvailability,
+  formatIsoShort,
+  isValidIsoDate,
+  type RescheduleCheckResult,
+} from "../src/calendar";
 import { generateBotReply } from "../src/gemini";
 import {
   appendTurn,
@@ -10,11 +16,13 @@ import {
 } from "../src/memory";
 import {
   escapeHtml,
+  formatCRC,
   sendAvailabilityAlert,
   sendGroupNote,
   sendPaymentReceiptAlert,
+  sendRefundAlert,
 } from "../src/telegram";
-import type { ApiRequest, ApiResponse } from "../src/types";
+import type { ApiRequest, ApiResponse, LanguageCode } from "../src/types";
 import {
   downloadWhatsAppMedia,
   sendTextMessage,
@@ -36,6 +44,69 @@ interface WhatsAppIncomingMessage {
   audio?: { id: string };
   image?: { id: string; caption?: string };
   document?: { id: string; caption?: string; mime_type?: string; filename?: string };
+}
+
+/**
+ * Redacta el texto de WhatsApp combinando el resultado real del calendario iCal
+ * cuando el cliente solicitó mover su reserva dentro de un flujo de reembolso/reprogramación.
+ */
+function buildRefundCalendarReply(
+  clientName: string | null,
+  lang: LanguageCode,
+  check: RescheduleCheckResult
+): string {
+  const isEn = lang === "en";
+  const hi = clientName ? (isEn ? `Thank you, ${clientName}. ` : `Gracias, ${clientName}. `) : "";
+  const reqRange = isEn
+    ? `${formatIsoShort(check.requestedCheckInIso, "en")} to ${formatIsoShort(check.requestedCheckOutIso, "en")}`
+    : `del ${formatIsoShort(check.requestedCheckInIso, "es")} al ${formatIsoShort(check.requestedCheckOutIso, "es")}`;
+
+  if (check.status === "available") {
+    return isEn
+      ? `${hi}I checked our calendar for *${check.cabinName}* (${reqRange}) and those dates appear available. I've sent your request and reason to management for final validation — I'll confirm right here as soon as they review it.`
+      : `${hi}Revisé el calendario de *${check.cabinName}* (${reqRange}) y esas fechas aparecen disponibles. Ya envié tu solicitud y el motivo a los jefes para validación final; apenas me confirmen te aviso por aquí.`;
+  }
+
+  if (check.status === "unavailable") {
+    const lines: string[] = [
+      isEn
+        ? `${hi}I've already sent your request and reason to management for review. However, *${check.cabinName}* is currently booked for ${reqRange}.`
+        : `${hi}Ya pasé tu solicitud y el motivo a los jefes para validarlo. Eso sí, *${check.cabinName}* aparece ocupada ${reqRange}.`,
+    ];
+
+    if (check.nearbyDates.length > 0) {
+      const list = check.nearbyDates.map((d) => `• ${d.label}`).join("\n");
+      lines.push(
+        isEn
+          ? `\n📅 *Nearby available dates in ${check.cabinName}:*\n${list}`
+          : `\n📅 *Fechas cercanas disponibles en ${check.cabinName}:*\n${list}`
+      );
+    }
+
+    if (check.similarCabins.length > 0) {
+      const list = check.similarCabins
+        .map((c) => `• *${c.name}* (${formatCRC(c.priceCRC)}/${isEn ? "night" : "noche"})`)
+        .join("\n");
+      lines.push(
+        isEn
+          ? `\n🏡 *Similar stays available for ${reqRange}:*\n${list}`
+          : `\n🏡 *Opciones similares disponibles ${reqRange}:*\n${list}`
+      );
+    }
+
+    lines.push(
+      isEn
+        ? "\nWould any of these options work for you so I can include it in your request?"
+        : "\n¿Te serviría alguna de estas opciones (u otra fecha) para dejársela lista a los jefes?"
+    );
+
+    return lines.join("\n");
+  }
+
+  // Sin calendario iCal conectado aún (Villa Romántica, Green Buddha, Firebush) o error temporal
+  return isEn
+    ? `${hi}I've forwarded your request, your reason, and the dates you're interested in (${reqRange} for *${check.cabinName}*) to management so they can verify availability and validate the change. I'll get back to you shortly.`
+    : `${hi}Ya envié tu solicitud, el motivo y las fechas que buscás (${reqRange} para *${check.cabinName}*) a los jefes para verificar disponibilidad y validarlo. Apenas me respondan te aviso por aquí.`;
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
@@ -75,12 +146,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const value = body?.entry?.[0]?.changes?.[0]?.value;
     const msg = value?.messages?.[0];
 
-    // Ignorar notificaciones de estado (entregado, leído, etc.)
     if (!msg || !msg.from) {
       return res.status(200).json({ ok: true });
     }
 
-    // Deduplicación: evita respuestas repetidas si Meta reintenta el mismo webhook
     const isFresh = await claimMessageId(msg.id);
     if (!isFresh) {
       return res.status(200).json({ ok: true, duplicate: true });
@@ -92,7 +161,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     // ------------------------------------------------------------------------
     // CASO A: Cliente envía IMAGEN o PDF mientras esperamos pago (comprobante SINPE)
-    // Al recibir el comprobante, se detiene cualquier recordatorio de 5 minutos.
     // ------------------------------------------------------------------------
     const isMediaProof =
       (msg.type === "image" || msg.type === "document") &&
@@ -116,7 +184,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
         await sendTextMessage(phone, reply);
         session.status = "verifying_payment";
-        session.paymentIssue = false; // Limpia cualquier aviso previo: ahora se está validando un comprobante nuevo
+        session.paymentIssue = false;
         session.lastBotMessageAt = Date.now();
         appendTurn(session, "user", `[Comprobante enviado]${caption ? " " + caption : ""}`);
         appendTurn(session, "model", reply);
@@ -126,12 +194,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     // ------------------------------------------------------------------------
-    // CASO B: Chat en espera de verificación o pago (evita que la IA interrumpa)
+    // CASO B: Chat en espera de verificación, pago o revisión de reembolso por jefes
     // ------------------------------------------------------------------------
     if (
       session.status === "pending_availability" ||
       session.status === "awaiting_payment" ||
-      session.status === "verifying_payment"
+      session.status === "verifying_payment" ||
+      session.status === "pending_refund_review"
     ) {
       const incomingText =
         msg.type === "text"
@@ -143,12 +212,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       appendTurn(session, "user", incomingText);
       await saveSession(session);
 
-      // Si el cliente solo dice "Gracias" o "Ok", no lo interrumpimos ni saturamos el chat
       if (incomingText && SHORT_ACK_REGEX.test(incomingText)) {
         return res.status(200).json({ ok: true, flow: "quiet_ack" });
       }
 
-      // Si escribe una pregunta o comentario real mientras espera, lo reenviamos al grupo de Telegram
       const tgMsgId = await sendGroupNote(
         `💬 <b>Mensaje de ${escapeHtml(session.clientName || "Cliente")}</b> (+${phone})\n` +
           `<i>Estado: ${session.status}</i>\n\n` +
@@ -185,10 +252,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     // Si la reserva ya fue confirmada:
-    // - Dentro de las primeras 24 horas (ej. el cliente dice "Gracias" o pregunta la ubicación),
-    //   mantenemos followupSent = true para NO volver a mandar el recordatorio de 5 minutos.
-    // - Si escribe otro día (> 24 h después), reiniciamos el ciclo para una posible reserva nueva.
+    // - Guardamos lastConfirmedBooking para no perder nunca la villa/fechas asignadas si pide reembolso días después.
+    // - Pasadas 24 h reiniciamos el ciclo normal de consultas nuevas sin borrar lastConfirmedBooking.
     if (session.status === "confirmed") {
+      if (session.booking && !session.lastConfirmedBooking) {
+        session.lastConfirmedBooking = { ...session.booking };
+      }
       const confirmedAgo = session.confirmedAt ? Date.now() - session.confirmedAt : 0;
       if (confirmedAgo > ONE_DAY_MS) {
         session.status = "browsing";
@@ -203,12 +272,90 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     const decision = await generateBotReply(session, userText, mediaPart);
 
-    // Actualizar perfil y datos de reserva detectados
+    // Actualizar perfil, borrador de reserva y borrador de reembolso
     if (decision.clientName) session.clientName = decision.clientName;
     session.language = decision.language;
     if (decision.booking) session.booking = decision.booking;
+    if (decision.refundRequest) session.refundRequest = decision.refundRequest;
 
-    // Enviar respuesta principal (nota de voz solo si mandó audio y hay TTS configurado)
+    // ------------------------------------------------------------------------
+    // FLUJO DE REEMBOLSO / REPROGRAMACIÓN (con chequeo real en calendario iCal)
+    // ------------------------------------------------------------------------
+    if (decision.sendRefundAlert && session.refundRequest) {
+      const rf = session.refundRequest;
+      const saved = session.lastConfirmedBooking || session.booking;
+      const targetCabin = rf.newCabin || rf.originalCabin || saved?.cabin || null;
+
+      let checkResult: RescheduleCheckResult | null = null;
+      let finalReply = decision.reply;
+
+      if (isValidIsoDate(rf.newCheckInIso)) {
+        const fallbackNights = rf.newNights || rf.originalNights || saved?.nights || 1;
+        checkResult = await checkRescheduleAvailability(
+          targetCabin,
+          rf.newCheckInIso,
+          rf.newCheckOutIso,
+          fallbackNights,
+          session.language
+        );
+
+        rf.calendarStatus = checkResult.status;
+        rf.newCheckOutIso = checkResult.requestedCheckOutIso;
+        rf.newNights = checkResult.nights;
+        if (!rf.newCabin && checkResult.cabinName) {
+          rf.newCabin = checkResult.cabinName;
+        }
+        if (checkResult.status === "unavailable") {
+          const parts: string[] = [];
+          if (checkResult.nearbyDates.length) {
+            parts.push(`Fechas cercanas: ${checkResult.nearbyDates.map((d) => d.label).join(", ")}`);
+          }
+          if (checkResult.similarCabins.length) {
+            parts.push(`Villas similares: ${checkResult.similarCabins.map((c) => c.name).join(", ")}`);
+          }
+          rf.alternativesSummary = parts.join(" | ") || null;
+        } else {
+          rf.alternativesSummary = null;
+        }
+
+        finalReply = buildRefundCalendarReply(session.clientName, session.language, checkResult);
+      }
+
+      // Responder al cliente por WhatsApp
+      let repliedWithVoice = false;
+      if (isVoiceInput) {
+        repliedWithVoice = await sendVoiceNoteReply(phone, finalReply);
+      }
+      if (!repliedWithVoice) {
+        await sendTextMessage(phone, finalReply);
+      }
+
+      const now = Date.now();
+      rf.notifiedAt = now;
+      session.refundRequest = rf;
+      session.lastBotMessageAt = now;
+      session.followupSent = true; // No enviar recordatorio comercial de 5 min en casos de reembolso
+      appendTurn(session, "user", userText);
+      appendTurn(session, "model", finalReply);
+
+      // Si la fecha solicitada estaba ocupada y ofrecimos alternativas, dejamos el bot activo ("browsing")
+      // para que pueda validar la siguiente opción que elija el cliente; en los demás casos pausamos para los jefes.
+      if (checkResult?.status === "unavailable") {
+        session.status = "browsing";
+      } else {
+        session.status = "pending_refund_review";
+      }
+
+      const tgMsgId = await sendRefundAlert(session, checkResult);
+      if (tgMsgId) {
+        await linkTelegramMessageToPhone(tgMsgId, phone);
+      }
+
+      await saveSession(session);
+      return res.status(200).json({ ok: true, flow: "refund_alert_sent", calendarStatus: checkResult?.status ?? null });
+    }
+
+    // Enviar respuesta principal normal
     let repliedWithVoice = false;
     if (isVoiceInput) {
       repliedWithVoice = await sendVoiceNoteReply(phone, decision.reply);
@@ -217,19 +364,16 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       await sendTextMessage(phone, decision.reply);
     }
 
-    // Enviar botón de la página web solo si corresponde y no se ha enviado repetidamente
-    if (decision.sendWebButton && !decision.requestAvailability) {
+    if (decision.sendWebButton && !decision.requestAvailability && !session.refundRequest) {
       await sendWebsiteButton(phone, session.language);
       session.webButtonSent = true;
     }
 
-    // Guardar turno en el historial
     const now = Date.now();
     session.lastBotMessageAt = now;
     appendTurn(session, "user", userText);
     appendTurn(session, "model", decision.reply);
 
-    // Si el cliente confirmó que quiere verificar disponibilidad, enviamos la alerta a Telegram
     if (decision.requestAvailability) {
       session.status = "pending_availability";
       session.paymentIssue = false;
@@ -243,15 +387,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
     await saveSession(session);
 
-    // Programar seguimiento único a los 5 minutos SOLO si está explorando y no tiene reserva confirmada
-    if (!session.followupSent && session.status === "browsing") {
+    // Programar seguimiento único a los 5 minutos SOLO si está explorando (nunca en reembolso/reprogramación)
+    if (!session.followupSent && session.status === "browsing" && !session.refundRequest) {
       await scheduleFollowup(phone, now);
     }
 
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error("Error en webhook de WhatsApp:", err);
-    // Respondemos 200 para evitar tormentas de reintentos de Meta
     return res.status(200).json({ ok: false });
   }
 }

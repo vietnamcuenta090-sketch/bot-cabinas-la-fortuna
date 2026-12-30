@@ -1,4 +1,4 @@
-// Webhook de Telegram para controlar disponibilidad, SINPE, confirmaciones y envío de texto/imágenes/PDFs al cliente
+// Webhook de Telegram para controlar disponibilidad, SINPE, confirmaciones, reembolsos y envío al cliente
 import {
   appendTurn,
   getPhoneByTelegramMessage,
@@ -64,7 +64,6 @@ interface TelegramUpdate {
 }
 
 function getSafeTelegramSecret(): string {
-  // Telegram solo admite caracteres [A-Za-z0-9_-] en secret_token
   return (process.env.BOT_INTERNAL_SECRET || "").replace(/[^A-Za-z0-9_-]/g, "");
 }
 
@@ -73,7 +72,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ ok: true, service: "telegram-webhook" });
   }
 
-  // Validar token secreto si fue configurado en setWebhook
   const expectedSecret = getSafeTelegramSecret();
   const headerSecret = String(req.headers["x-telegram-bot-api-secret-token"] || "");
   if (expectedSecret && headerSecret && headerSecret !== expectedSecret) {
@@ -92,7 +90,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const chatId = cq.message?.chat?.id;
       const msgId = cq.message?.message_id;
 
-      // Solo aceptamos acciones desde el grupo autorizado ("Alertas villas boutique")
       if (!chatId || !msgId || (allowedChatId && String(chatId) !== allowedChatId)) {
         await answerCallbackQuery(cq.id, "Grupo no autorizado.");
         return res.status(200).json({ ok: true });
@@ -163,7 +160,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- B) NO DISPONIBLE: Avisa al cliente y permite recordatorio a los 5 min si no contesta ---
+      // --- B) NO DISPONIBLE ---
       if (action === "noav") {
         const cabinName = session.booking?.cabin || (isEn ? "that stay" : "esa opción");
         const waMsg = isEn
@@ -175,7 +172,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         session.status = "browsing";
         session.paymentReceiver = null;
         session.paymentIssue = false;
-        session.followupSent = false; // Permite enviar seguimiento en 5 min si el cliente no contesta
+        session.followupSent = false;
         session.lastBotMessageAt = now;
         appendTurn(session, "model", waMsg);
         await saveSession(session);
@@ -193,7 +190,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- C) PAGO VERIFICADO: Confirmar reserva final y bloquear recordatorio de 5 min ---
+      // --- C) PAGO VERIFICADO: Confirmar reserva final y guardar respaldo en lastConfirmedBooking ---
       if (action === "py_ok") {
         const b = session.booking;
         const cabinName = b?.cabin || (isEn ? "Your boutique stay" : "Tu hospedaje");
@@ -233,8 +230,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         const now = Date.now();
         session.status = "confirmed";
         session.paymentIssue = false;
-        session.followupSent = true; // Bloquea por completo el recordatorio de 5 minutos
+        session.followupSent = true;
         session.confirmedAt = now;
+        if (session.booking) {
+          session.lastConfirmedBooking = { ...session.booking };
+        }
+        session.refundRequest = null;
         session.lastBotMessageAt = now;
         appendTurn(session, "model", waMsg);
         await saveSession(session);
@@ -250,17 +251,127 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- D) DETALLE CON EL PAGO (comprobante falso / no ingresó): reactiva opción de seguimiento a 5 min ---
+      // --- D) DETALLE CON EL PAGO ---
       if (action === "py_no") {
         session.status = "awaiting_payment";
         session.paymentIssue = true;
-        session.followupSent = false; // Permite enviar recordatorio a los 5 min después de avisarle al cliente
+        session.followupSent = false;
         await saveSession(session);
 
         await answerCallbackQuery(cq.id, "Dale Responder (Reply) al comprobante para escribirle al cliente");
         const noteId = await sendGroupNote(
           `⚠️ ${escapeHtml(actor)} marcó un detalle con el pago de <b>${escapeHtml(session.clientName || phone)}</b>.\n` +
             `Dale <b>Responder (Reply)</b> a este mensaje o al comprobante con el texto, foto o PDF que querés enviarle por WhatsApp.`
+        );
+        if (noteId) {
+          await linkTelegramMessageToPhone(noteId, phone);
+        }
+        return res.status(200).json({ ok: true });
+      }
+
+      // --- E) REEMBOLSO/REPROGRAMACIÓN: Aprobar cambio de fecha ---
+      if (action === "rf_ok") {
+        const rf = session.refundRequest;
+        const saved = session.lastConfirmedBooking || session.booking;
+        const finalCabin = rf?.newCabin || rf?.originalCabin || saved?.cabin || (isEn ? "Your stay" : "Tu hospedaje");
+        const finalCheckIn = rf?.newCheckIn || rf?.newCheckInIso || (isEn ? "As agreed" : "Según lo acordado");
+        const finalCheckOut = rf?.newCheckOut || rf?.newCheckOutIso || null;
+        const datesLine = finalCheckOut ? `${finalCheckIn} → ${finalCheckOut}` : finalCheckIn;
+
+        const waMsg = isEn
+          ? [
+              `✅ *Date Change Confirmed!* Hi${session.clientName ? ` ${session.clientName}` : ""}, management approved moving your reservation:`,
+              "",
+              `• *Stay:* ${finalCabin}`,
+              `• *New dates:* ${datesLine}`,
+              "• *Check-in:* 2:00 PM | *Check-out:* 11:00 AM",
+              "",
+              "We look forward to welcoming you to Villas Boutique La Fortuna!",
+            ].join("\n")
+          : [
+              `✅ *¡Cambio de fecha confirmado!* Hola${session.clientName ? ` ${session.clientName}` : ""}, administración aprobó la reprogramación de tu estadía:`,
+              "",
+              `• *Hospedaje:* ${finalCabin}`,
+              `• *Nuevas fechas:* ${datesLine}`,
+              "• *Check-in:* 2:00 p. m. | *Check-out:* 11:00 a. m.",
+              "",
+              "¡Te esperamos en Villas Boutique La Fortuna! Si necesitás algo más, aquí seguimos.",
+            ].join("\n");
+
+        await sendTextMessage(phone, waMsg);
+        const now = Date.now();
+        const updatedBooking = {
+          cabin: finalCabin,
+          checkIn: finalCheckIn,
+          checkOut: finalCheckOut,
+          nights: rf?.newNights ?? rf?.originalNights ?? saved?.nights ?? null,
+          guests: saved?.guests ?? null,
+          estimatedTotalCRC: saved?.estimatedTotalCRC ?? null,
+          notes: saved?.notes ?? null,
+        };
+        session.booking = updatedBooking;
+        session.lastConfirmedBooking = { ...updatedBooking };
+        session.refundRequest = null;
+        session.status = "confirmed";
+        session.confirmedAt = now;
+        session.followupSent = true;
+        session.lastBotMessageAt = now;
+        appendTurn(session, "model", waMsg);
+        await saveSession(session);
+
+        await answerCallbackQuery(cq.id, "¡Cambio de fecha confirmado en WhatsApp!");
+        await editTelegramMessageStatus(
+          chatId,
+          msgId,
+          originalText,
+          `✅ Cambio de fecha aprobado por ${actor} — Recordá liberar las fechas viejas y bloquear las nuevas en Airbnb.`,
+          isCaption
+        );
+        return res.status(200).json({ ok: true });
+      }
+
+      // --- F) REEMBOLSO/REPROGRAMACIÓN: Mantener sin reembolso y pedir otra fecha ---
+      if (action === "rf_alt") {
+        const waMsg = isEn
+          ? `Hi${session.clientName ? ` ${session.clientName}` : ""}, we reviewed your case with management. Unfortunately a refund isn't possible, but we're happy to move your stay to another date. What other dates would work for you so I can check availability?`
+          : `Hola${session.clientName ? ` ${session.clientName}` : ""}, ya validamos tu caso con administración: lamentablemente el reembolso no es posible, pero con mucho gusto te mantenemos la reserva para moverla a otra fecha. ¿Qué otros días te servirían para revisarte disponibilidad?`;
+
+        await sendTextMessage(phone, waMsg);
+        const now = Date.now();
+        session.status = "browsing";
+        session.followupSent = true;
+        if (session.refundRequest) {
+          session.refundRequest.newCheckIn = null;
+          session.refundRequest.newCheckOut = null;
+          session.refundRequest.newCheckInIso = null;
+          session.refundRequest.newCheckOutIso = null;
+          session.refundRequest.calendarStatus = null;
+        }
+        session.lastBotMessageAt = now;
+        appendTurn(session, "model", waMsg);
+        await saveSession(session);
+
+        await answerCallbackQuery(cq.id, "Enviado al cliente — bot listo para revisar nuevas fechas");
+        await editTelegramMessageStatus(
+          chatId,
+          msgId,
+          originalText,
+          `📅 Atendido por ${actor} — Se mantuvo política sin reembolso y se pidieron nuevas fechas (bot activo para revisar calendario).`,
+          isCaption
+        );
+        return res.status(200).json({ ok: true });
+      }
+
+      // --- G) REEMBOLSO/REPROGRAMACIÓN: Tomar control manual por Reply ---
+      if (action === "rf_man") {
+        session.status = "pending_refund_review";
+        session.followupSent = true;
+        await saveSession(session);
+
+        await answerCallbackQuery(cq.id, "Dale Responder (Reply) para contestarle directo al cliente");
+        const noteId = await sendGroupNote(
+          `💬 ${escapeHtml(actor)} tomó el caso de reembolso de <b>${escapeHtml(session.clientName || phone)}</b>.\n` +
+            `Dale <b>Responder (Reply)</b> a este mensaje o a la alerta para escribirle por WhatsApp (o escribí <code>/liberar</code> para devolverlo al bot).`
         );
         if (noteId) {
           await linkTelegramMessageToPhone(noteId, phone);
@@ -293,17 +404,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const replyText = (msg.text || "").trim();
       const caption = (msg.caption || "").trim();
 
-      // --- Comando /liberar: devuelve el chat al bot automático ---
       if (replyText.toLowerCase() === "/liberar") {
         session.status = "browsing";
         session.paymentIssue = false;
+        session.refundRequest = null;
         await saveSession(session);
         const noteId = await sendGroupNote(`🤖 Chat de <b>${clientLabel}</b> devuelto al bot automático.`);
         if (noteId) await linkTelegramMessageToPhone(noteId, phone);
         return res.status(200).json({ ok: true });
       }
 
-      // --- A) Reply con FOTO (imagen comprimida de Telegram) ---
+      // --- A) Reply con FOTO ---
       if (msg.photo && msg.photo.length > 0) {
         const bestPhoto = msg.photo[msg.photo.length - 1];
         const file = await downloadTelegramFile(bestPhoto.file_id, "image/jpeg", "imagen.jpg");
@@ -324,7 +435,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         appendTurn(session, "model", `[Imagen enviada]${caption ? " " + caption : ""}`);
         await saveSession(session);
 
-        // Si venimos de un comprobante inválido (py_no), programamos el recordatorio de 5 min si no responde
         if (session.paymentIssue && !session.followupSent) {
           await scheduleFollowup(phone, now);
         }
@@ -335,7 +445,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- B) Reply con DOCUMENTO (PDF o imagen enviada como archivo sin compresión) ---
+      // --- B) Reply con DOCUMENTO ---
       if (msg.document?.file_id) {
         const doc = msg.document;
         const mimeType = doc.mime_type || "application/pdf";
@@ -368,7 +478,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return res.status(200).json({ ok: true });
       }
 
-      // --- C) Reply con TEXTO normal ---
+      // --- C) Reply con TEXTO ---
       if (!replyText) return res.status(200).json({ ok: true });
 
       const sent = await sendTextMessage(phone, replyText);
@@ -382,8 +492,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       appendTurn(session, "model", replyText);
       await saveSession(session);
 
-      // Si venimos de marcar un detalle con el pago (comprobante falso / no llegó),
-      // programamos el recordatorio a los 5 minutos por si el cliente no contesta
       if (session.paymentIssue && !session.followupSent) {
         await scheduleFollowup(phone, now);
       }
