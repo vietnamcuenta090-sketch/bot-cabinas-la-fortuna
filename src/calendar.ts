@@ -179,7 +179,10 @@ function formatDateRangeLabel(startIso: string, endIso: string, lang: LanguageCo
 
 function getIcalMap(): Record<string, string> {
   try {
-    return JSON.parse(process.env.AIRBNB_ICAL_MAP || "{}") as Record<string, string>;
+    const map = JSON.parse(process.env.AIRBNB_ICAL_MAP || "{}") as Record<string, string>;
+    const romantic = process.env.AIRBNB_ICAL_VILLA_ROMANTICA?.trim();
+    if (romantic) map["villa-romantica"] = romantic;
+    return map;
   } catch {
     console.error("AIRBNB_ICAL_MAP tiene JSON inválido.");
     return {};
